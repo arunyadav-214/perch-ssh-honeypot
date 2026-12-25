@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perch · SSH honeypot</title>
+<link rel="icon" href="data:,">
+<style nonce="__NONCE__">/*STYLE*/</style>
+</head>
+<body>
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-network" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></symbol>
+  <symbol id="i-source" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="7" height="6" rx="1.5"/><rect x="15" y="16" width="7" height="6" rx="1.5"/><path d="M12 8v4M5.5 16v-4h13v4"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z"/><path d="M12 10v4m0 3v.1"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14m0 3v.1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.8c0-1.1 1-1.6 2-1l12 7.3q1.5.9 0 1.8L8 20.2c-1 .6-2 .1-2-1Z" fill="currentColor"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18L14 13v6l-4 2v-8Z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <div class="brand">
+    <svg aria-hidden="true" width="43" height="38" viewBox="0 0 50 44">
+      <path d="M1 6 29 15 37 7 49 13 39 15 28 32 4 41 14 27Z" fill="#40ddc0"/>
+      <path d="m1 6 27 26-14-5Z" fill="#19867e"/><path d="m4 41 10-14 14 5Z" fill="#2aaa9f"/>
+      <path d="m1 6 28 9-1 17Z" fill="#6cf1d3"/><path d="m29 15 8-8 2 8Z" fill="#bbffed"/>
+    </svg>
+    Perch<span>SSH honeypot</span><small class="version">v2</small>
+  </div>
+  <nav><a href="/" id="liveLink">Live</a><a href="/demo" id="demoLink">Demo</a></nav>
+  <div class="tools">
+    <span id="offline" class="chip" hidden>Offline demo</span>
+    <button id="help" class="plain" aria-label="How it works"><svg class="ic"><use href="#i-help"/></svg><span>How it works</span></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="title">
+    <div><h1>Security overview</h1><div class="subtitle"><i id="stateDot"></i><span id="state">Loading events</span></div></div>
+    <div class="actions">
+      <label class="select"><svg class="ic"><use href="#i-clock"/></svg>
+        <select id="range" aria-label="Time range"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="1440">24 hours</option></select>
+        <svg class="ic"><use href="#i-down"/></svg>
+      </label>
+      <button id="report"><svg class="ic"><use href="#i-doc"/></svg>Save report</button>
+    </div>
+  </div>
+  <div id="warning" role="alert" hidden></div>
+  <section class="guide" aria-label="Guided exercise">
+    <div class="badge"><svg class="ic"><use href="#i-shield"/></svg></div>
+    <div class="guidecopy" aria-live="polite"><h2 id="guideTitle">Checking the sensor</h2><div id="guideText"></div></div>
+    <div class="steps" id="steps" aria-hidden="true"></div>
+    <div class="guideactions">
+      <button id="again" class="plain" hidden><svg class="ic"><use href="#i-replay"/></svg>Run again</button>
+      <button id="run" class="primary"><svg class="ic"><use href="#i-play"/></svg><span id="runText">Run demo</span></button>
+    </div>
+  </section>
+  <section class="stats" aria-label="Summary">
+    <div class="panel metric mint"><div><svg class="ic"><use href="#i-network"/></svg>Connections</div><div><strong id="total">0</strong><svg class="spark" aria-hidden="true"></svg></div></div>
+    <div class="panel metric blue"><div><svg class="ic"><use href="#i-source"/></svg>Unique IPs</div><div><strong id="unique">0</strong><svg class="spark" aria-hidden="true"></svg></div></div>
+    <div class="panel metric lilac"><div><svg class="ic"><use href="#i-terminal"/></svg>SSH greetings</div><div><strong id="hellos">0</strong><svg class="spark" aria-hidden="true"></svg></div></div>
+    <div class="panel metric amber"><div><svg class="ic"><use href="#i-alert"/></svg>Open alerts</div><div><strong id="alerts">0</strong><svg class="spark" aria-hidden="true"></svg></div></div>
+  </section>
+  <section class="graphs" aria-label="Traffic analysis">
+    <div class="panel graph">
+      <div class="heading"><h2>Connections over time</h2><div class="key"><i></i><span id="bucket">2 min intervals</span></div></div>
+      <div class="plot" id="plot"><svg id="area" role="img" aria-label="Connections over time"></svg><div id="tip" hidden></div></div>
+    </div>
+    <div class="panel graph">
+      <div class="heading"><h2>Traffic breakdown</h2></div>
+      <div class="breakdown">
+        <div class="ring"><svg id="ring" viewBox="0 0 132 132" aria-hidden="true"></svg><div><strong id="share">0%</strong>SSH</div></div>
+        <div id="legend"></div>
+      </div>
+    </div>
+  </section>
+  <section class="panel logs" id="records">
+    <div class="tabs">
+      <button id="alertsTab" aria-pressed="true">Alerts <span id="caseCount">0</span></button>
+      <button id="eventsTab" aria-pressed="false">Connections <span id="eventCount">0</span></button>
+      <button id="export" title="Export matching rows"><svg class="ic"><use href="#i-export"/></svg>CSV</button>
+    </div>
+    <div id="inbox">
+      <div class="casesbar">
+        <label class="search"><svg class="ic"><use href="#i-search"/></svg><input type="search" placeholder="Find a source IP" id="sourceQ" aria-label="Find a source IP" maxlength="48"></label>
+        <label class="select"><svg class="ic"><use href="#i-filter"/></svg><select id="rule" aria-label="Detection rule">
+          <option value="0">All rules</option><option value="1">Connection burst</option><option value="2">Malformed input</option><option value="4">Mixed protocols</option>
+        </select><svg class="ic"><use href="#i-down"/></svg></label>
+        <label class="select status"><select id="reviewFilter" aria-label="Review status">
+          <option value="all">Any status</option><option value="open">Open</option><option value="done">Reviewed</option>
+        </select><svg class="ic"><use href="#i-down"/></svg></label>
+        <button class="plain" id="resetCases" hidden>Reset</button>
+      </div>
+      <div id="caseRows"></div>
+      <div class="pager"><span id="caseInfo"></span><div><button id="casePrev" aria-label="Previous alerts"><svg class="ic"><use href="#i-right"/></svg></button><span id="casePage"></span><button id="caseNext" aria-label="Next alerts"><svg class="ic"><use href="#i-right"/></svg></button></div></div>
+    </div>
+    <div id="eventLog" hidden>
+    <div class="logbar">
+      <h2>Event log <span id="matches">0</span></h2>
+      <div class="filters">
+        <label class="search"><svg class="ic"><use href="#i-search"/></svg><input type="search" placeholder="Search IP or client" id="query" aria-label="Search IP or client" maxlength="80"></label>
+        <label class="select"><svg class="ic"><use href="#i-filter"/></svg><select aria-label="Filter traffic" id="type">
+           <option value="all">All traffic</option><option value="ssh">SSH</option><option value="other">Other</option><option value="invalid">Malformed</option><option value="quiet">No data</option>
+        </select><svg class="ic"><use href="#i-down"/></svg></label>
+        <button id="only" aria-pressed="false"><svg class="ic"><use href="#i-alert"/></svg>Alerts only</button>
+      </div>
+    </div>
+    <table><thead><tr><th>Time (UTC)</th><th>Source IP</th><th>Client</th><th>Observation</th><th>Hits / 60s</th><th>Rule</th><th aria-label="Details"></th></tr></thead><tbody id="rows"></tbody></table>
+    <div id="empty" hidden></div>
+    <div class="pager"><span id="pageInfo"></span><div><button id="prev" aria-label="Previous page"><svg class="ic"><use href="#i-right"/></svg></button><span id="pageNo"></span><button id="next" aria-label="Next page"><svg class="ic"><use href="#i-right"/></svg></button></div></div>
+    </div>
+  </section>
+  <footer><span>Perch · Pre-authentication SSH sensor</span><span id="foot"></span></footer>
+</main>
+<dialog id="detail" aria-labelledby="modalTitle">
+  <div class="heading"><h2 id="modalTitle"></h2><button id="close" class="plain" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div id="modalBody"></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script nonce="__NONCE__">const BOOT = /*CONFIG*/;
+/*SCRIPT*/</script>
+</body>
+</html>

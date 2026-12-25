@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perch · SSH honeypot</title>
+<link rel="icon" href="data:,">
+<style nonce="offline">:root{color-scheme:dark;--bg:#0a1019;--panel:#101a27;--edge:#223044;--muted:#97a9c1;--ink:#ecf2fb;--mint:#55dfc2;--amber:#ffb665;--blue:#6ba9ff;--lilac:#b197ff;--gray:#59708b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button,a,select{cursor:pointer;touch-action:manipulation}
+button,.select,.search{background:#131e2d;border:1px solid #2a394e;border-radius:8px;display:inline-flex;gap:8px;height:38px;align-items:center;justify-content:center;padding:0 13px;font-size:13px;font-weight:550;white-space:nowrap;transition:background .15s,border .15s}
+button:hover:not(:disabled),.select:hover,.search:hover{background:#192839;border-color:#405570}
+button:disabled{opacity:.45;cursor:default}
+a:focus-visible,button:focus-visible,.select:focus-within,.search:focus-within{outline:2px solid var(--mint);outline-offset:3px}
+select,input{border:0;background:transparent;outline:0;min-width:0;height:100%}
+.select{position:relative;padding:0}
+select{appearance:none;padding:0 31px 0 36px}
+option{background:var(--panel);color:var(--ink)}
+.select .ic{position:absolute;pointer-events:none;color:var(--muted);left:11px}
+.select .ic:last-child{left:auto;right:10px;width:13px}
+.search{color:var(--muted);padding:0 11px;font-weight:400}
+input{width:152px;color:var(--ink)}
+input::placeholder{color:var(--muted)}
+.primary,.primary:hover:not(:disabled){color:#08221e;border-color:transparent;font-weight:650;background:var(--mint)}
+.primary:hover:not(:disabled){background:#7aedcd}
+.plain,.plain:hover:not(:disabled){color:var(--muted);background:none;border:none;padding:0}
+.plain:hover:not(:disabled){color:white}
+.sprites{position:absolute;width:0;height:0;overflow:hidden}
+.ic{display:inline-block;width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.wrap{max-width:1288px;width:92%;margin:0 auto}
+header{border-bottom:1px solid var(--edge);background:#0d1521}
+.bar,.brand,.tools,nav,.actions,.subtitle,.title,.metric>div,.heading,.key,.breakdown,.logbar,.filters,.pager,.pager>div,footer{display:flex;align-items:center}
+.bar{height:70px;gap:36px}
+.brand{font-size:23px;font-weight:680;letter-spacing:-.9px;gap:8px}
+.brand span{font-size:14px;color:var(--muted);font-weight:500;letter-spacing:0;border-left:1px solid #2c394c;margin-left:9px;padding-left:17px}
+.tools{margin-left:auto;gap:22px}
+.chip{padding:4px 10px;border-radius:6px;background:#1b3049;color:#95c3ff;font-weight:550;font-size:12px}
+nav{height:100%;gap:23px}
+nav a{text-decoration:none;color:var(--muted);display:flex;align-items:center;height:100%;border-bottom:2px solid transparent;font-weight:550;padding:2px 4px 0}
+nav a.active,nav a:hover{color:var(--mint);border-color:currentColor}
+.title,.heading,.logbar,.pager,footer{justify-content:space-between;gap:12px}
+.title{margin:29px 0 23px}
+h1,h2,h3{margin:0;line-height:1.25;font-weight:630;letter-spacing:-.03em}
+h1{font-size:29px}
+h2{font-size:16px;letter-spacing:-.02em}
+.subtitle{gap:9px;color:var(--muted);margin-top:7px;font-size:13px}
+i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);flex-shrink:0}
+#stateDot{box-shadow:0 0 0 4px #55dfc215;margin-left:3px}
+#stateDot.demo{background:var(--blue);box-shadow:0 0 0 4px #6ba9ff15}
+#stateDot.warn{background:var(--amber);box-shadow:0 0 0 4px #ffb66515}
+.actions,.filters{gap:10px}
+.stats,.graphs{display:grid;gap:16px;margin-bottom:16px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel{border-radius:13px;border:1px solid var(--edge);background:var(--panel);min-width:0}
+.metric{padding:18px 20px 16px}
+.mint{--accent:var(--mint)}.blue{--accent:var(--blue)}.lilac{--accent:var(--lilac)}.amber{--accent:var(--amber)}
+.metric>div{gap:9px;color:#b3c1d5;font-size:13px;font-weight:500}
+.metric .ic{width:18px;height:18px;color:var(--accent)}
+.metric>div+div{justify-content:space-between;margin-top:11px}
+.metric strong{font-size:31px;color:var(--ink);font-weight:600;line-height:1.15;letter-spacing:-1px}
+.spark{width:43%;max-width:112px;height:34px;color:var(--accent)}
+.graphs{grid-template-columns:minmax(0,1.85fr) minmax(365px,1fr)}
+.graph{padding:20px 21px 12px}
+.key{gap:7px;color:var(--muted);font-size:12px}
+.plot,.breakdown{height:191px;margin-top:13px;position:relative}
+.plot svg{display:block;width:100%;height:100%;overflow:visible}
+.plot text{font:11px 'Segoe UI',sans-serif;fill:var(--muted)}
+#tip{position:absolute;pointer-events:none;top:6px;padding:7px 10px;background:#1d2c40;border:1px solid #3a4c60;border-radius:7px;color:white;box-shadow:0 6px 20px #0003;font-size:12px}
+.breakdown{gap:7%;padding:0 2% 10px}
+.ring{position:relative;width:42%;max-width:161px}
+.ring svg{display:block;width:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.3;color:var(--muted);font-weight:500;font-size:12px}
+.ring strong{font-size:clamp(21px,2vw,28px);letter-spacing:-1px;font-weight:600;color:var(--ink)}
+#legend{flex:1;min-width:0}
+#legend button{display:flex;padding:0;color:#b8c7d9;background:none;border:none;width:100%;font-weight:400;gap:9px;height:33px}
+#legend button:hover{color:#fff}
+#legend b{margin-left:auto;color:var(--ink);font-weight:600}
+.logs{overflow:hidden}
+.logbar{padding:18px 21px}
+#matches{display:inline-block;vertical-align:1px;background:#203044;font-size:12px;letter-spacing:0;padding:3px 8px;color:#bbcade;border-radius:6px;margin-left:6px}
+.filters>*{height:34px;font-size:12.5px}
+.filters .ic{width:15px;height:15px;color:var(--muted)}
+#only[aria-pressed=true],#only[aria-pressed=true] .ic{color:var(--amber);border-color:#82542d;background:#352b22}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+th,td{padding:11px 13px;white-space:nowrap;border-bottom:1px solid var(--edge)}
+th{color:var(--muted);background:#131f2f;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;border-top:1px solid var(--edge);font-weight:600}
+td{color:#c0cde0}
+td:first-child,th:first-child{padding-left:22px}
+td:last-child{padding-right:18px;text-align:right;width:42px}
+td:nth-child(-n+2),dd{font-family:Consolas,'Courier New',monospace}
+td:first-child{color:var(--muted)}
+td:nth-child(2){color:var(--ink)}
+td:nth-child(4) i{margin-right:9px;width:7px;height:7px}
+td .plain{height:20px;vertical-align:middle;width:24px}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr:focus-within{background:#172538}
+.normal,.alert{display:inline-flex;align-items:center;font-size:12px;font-weight:500;gap:5px;border-radius:5px;padding:3px 8px}
+.normal{color:#9dafc6;background:#1b2a3e}
+.alert{color:var(--amber);background:#382b21}
+.alert .ic{width:13px;height:13px}
+.pager,footer{font-size:12px;color:var(--muted)}
+.pager{padding:13px 21px}
+.pager>div{gap:13px}
+.pager button{height:27px;width:29px;padding:0;border-radius:6px}
+#prev .ic{transform:rotate(180deg)}
+footer{margin:19px 0 30px}
+#empty{text-align:center;padding:25px 12px;color:var(--muted);border-bottom:1px solid var(--edge)}
+#empty strong{display:block;color:var(--ink);margin-bottom:5px}
+#warning{margin-bottom:17px;color:var(--amber)}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:12px 17px;border-radius:10px;background:#203448;border:1px solid #3d5773;box-shadow:0 7px 30px #0008;font-size:14px;text-align:center;width:max-content;max-width:92%}
+dialog{width:min(465px,92vw);color:var(--ink);background:var(--panel);border:1px solid #314560;border-radius:16px;box-shadow:0 20px 70px #0008;padding:22px 25px}
+dialog::backdrop{background:#04070dc9}
+dialog h2{font-size:21px}
+dialog h3{font-size:15px;margin:16px 0 6px;color:var(--mint)}
+dialog p{margin:8px 0 12px;color:#b8c7d9}
+dialog dl{display:grid;grid-template-columns:auto auto;gap:0 5px;font-size:13px}
+dt,dd{margin:0;padding:8px 0;border-bottom:1px solid var(--edge)}
+dt{color:var(--muted)}
+dd{text-align:right}
+dialog button.primary{margin-top:8px}
+@media(max-width:980px){
+  .wrap{width:94%}.graphs{grid-template-columns:1.5fr minmax(312px,1fr)}
+  .metric,.graph{padding:15px}.breakdown{gap:5%;padding:0}
+  .stats,.graphs{gap:11px;margin-bottom:11px}.logbar{padding:16px}
+  .filters{gap:6px}input{width:125px}td,th{padding:10px 7px}
+  .title{margin:21px 0}.actions{gap:7px}.brand span{display:none}
+}
+@media(max-width:800px){
+  .title,.logbar{align-items:flex-start;flex-direction:column}
+  .graphs{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .breakdown{height:auto;gap:10%;padding:0 6%}.ring{width:37%;max-width:150px}
+  .actions,.filters{width:100%}.search{flex:1;min-width:0}input{width:100%}
+  th:nth-child(5),td:nth-child(5){display:none}.filters{flex-wrap:wrap}
+  .bar{gap:22px}.brand{font-size:20px}.brand svg{width:33px}
+}
+@media(max-width:600px){
+  .wrap{width:92%}.bar{height:58px}.tools{gap:10px}#help span{display:none}#help .ic{width:20px;height:20px}
+  .bar,nav{gap:12px}.title{margin:19px 0 15px}.subtitle{font-size:12px}h1{font-size:24px}
+  .actions{display:grid;grid-template-columns:1fr 1fr 1.2fr}
+  .actions>*{min-width:0;font-size:12px;padding:0 6px;height:35px;gap:5px}
+  .actions .select{padding:0}.actions select{padding:0 21px 0 9px;width:100%}.actions .select .ic:first-child{display:none}
+  .actions .ic{width:13px}.select .ic:last-child{right:6px}
+  .stats,.graphs{gap:9px;margin-bottom:9px}.metric{padding:13px}
+  .metric>div{font-size:12px;gap:6px}.metric>div+div{margin-top:7px}.metric .ic{width:15px;height:15px}
+  .metric strong{font-size:25px}.spark{height:26px}
+  h2{font-size:15px}.key{font-size:10px}.graph{padding:15px 13px 10px}
+  .plot{height:165px}.breakdown{padding:0 3% 6px;gap:7%}.ring{width:41%}
+  #legend button{height:29px;font-size:12px}
+  .filters .search{flex:1 1 100%}.filters>*{flex:1}.filters select{width:100%}
+  .logbar{padding:13px}th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){display:none}
+  th,td{font-size:12px;padding:10px 4px}th{font-size:9.5px}
+  td:first-child,th:first-child{padding-left:12px}td:last-child{padding-right:6px;width:20px}
+  .normal,.alert{font-size:11px;padding:3px 6px}.alert .ic{display:none}
+  .pager{padding:11px;gap:4px;font-size:11px}.pager>div{gap:6px}
+  footer{flex-direction:column;align-items:flex-start;gap:3px}
+}
+@media(max-width:365px){.actions .ic{display:none}.metric{padding:10px}.metric>div{font-size:11px}.bar{gap:8px}.brand{gap:3px}nav{gap:5px}.chip{font-size:10px}.graph .key i{display:none}}
+
+/* Guided checks and investigation queue */
+.version{margin:2px 0 0 1px;border-radius:5px;padding:2px 6px;background:#1a3040;color:#7bd7c6;font-size:11px;font-weight:600;letter-spacing:0}
+.title{margin:25px 0 18px}
+.guide,.guideactions,.steps,.tabs,.casesbar,.caseSub,.reviewActions{display:flex;align-items:center;gap:12px}
+.guide{margin-bottom:16px;border:1px solid #23504e;background:linear-gradient(110deg,#122d32,#10202c 83%);padding:16px 20px;border-radius:13px;gap:14px}
+.badge,.signal{display:grid;place-items:center;flex:none;border-radius:11px}
+.badge{height:43px;width:43px;color:var(--mint);background:#15403f}
+.badge .ic{height:24px;width:24px}
+.guide h2{font-size:16px;color:#e2faf7}
+.guidecopy{flex:1}
+#guideText{font-size:13px;color:#abc6cf;margin-top:4px}
+.steps:empty{display:none}
+.steps{gap:4px}
+.steps span{height:5px;width:13px;background:#314657;border-radius:8px}
+.steps .done{background:var(--mint)}
+.guideactions{gap:17px}
+.guideactions .primary{min-width:119px}
+#again{color:#bcd5df}
+.tabs{padding:0 20px;border-bottom:1px solid var(--edge);gap:25px}
+.tabs button[aria-pressed]{background:none;border:0;border-radius:0;border-bottom:2px solid transparent;padding:0;height:54px;font:600 15px 'Segoe UI',sans-serif;color:var(--muted)}
+.tabs button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+.tabs button span{font-size:12px;border-radius:5px;font-weight:600;padding:2px 7px;background:#1e2d41;color:#a7bad3}
+.tabs button[aria-pressed=true] span{background:#173a3a;color:var(--mint)}
+#export{margin-left:auto;height:31px;font-size:12px;padding:0 10px}
+#export .ic{width:14px}
+.casesbar{padding:13px 20px;border-bottom:1px solid var(--edge)}
+.casesbar>*{height:32px;font-size:12px}
+.casesbar .status select{padding-left:12px}
+.casesbar input{width:150px}
+.casesbar .ic{width:14px}
+#casePrev .ic{transform:rotate(180deg)}
+.case{display:grid;grid-template-columns:34px minmax(180px,2fr) 1fr .8fr 92px 18px;gap:15px;border:0;border-bottom:1px solid var(--edge);width:100%;height:auto;border-radius:0;padding:13px 20px;text-align:left;background:none;white-space:normal}
+.case:focus-visible{outline-offset:-2px}
+.signal{height:33px;width:33px;border-radius:8px;background:#3b2e24;color:var(--amber)}
+.signal2{background:#2d2846;color:#bea5ff}
+.signal4{background:#192f4d;color:#84bafa}
+.signal .ic{height:18px;width:18px}
+.caseTitle{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}
+.caseTitle strong{font-weight:600;font-size:14px}
+.caseTitle small,.caseTime,.arrow,.privacy,.caseEmpty span,dialog small{color:var(--muted);font-size:12px;font-weight:400}
+.case .src,.caseTime,.caseSub{font:13px Consolas,'Courier New',monospace;letter-spacing:-.02em}
+.caseTime{font-size:12px}
+.arrow{display:flex}
+.open,.closed{font:550 12px 'Segoe UI',sans-serif;justify-self:start;padding:4px 9px;border-radius:6px;color:var(--amber);background:#3a2c20;letter-spacing:0}
+.closed{color:var(--mint);background:#123832}
+.caseEmpty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 15px;gap:6px;border-bottom:1px solid var(--edge)}
+.caseEmpty .plain{height:22px;color:var(--mint)}
+.caseSub{margin:7px 0 13px;color:#b6c5d8;flex-wrap:wrap;gap:8px}
+.caseSub span{margin-left:auto}
+dialog{width:min(535px,94vw);max-height:91dvh}
+dialog .heading button{width:30px;flex-shrink:0}
+dialog h3{font-size:14px}
+dialog .reason{font-size:14px;line-height:1.5}
+.evidence{max-height:208px;overflow-y:auto;border:1px solid var(--edge);border-radius:9px}
+.evidence>div{display:grid;grid-template-columns:74px 1fr 86px;padding:7px 11px;gap:4px;border-bottom:1px solid var(--edge);color:#d2deed;font-size:12px}
+.evidence>div:last-child{border:0}
+.evidence time{font-family:Consolas,monospace}
+.evidence .hit{color:#ffca87;background:#2f2824;font-weight:600}
+.evidence span:last-child{text-align:right}
+.noteLabel{font-size:13px;font-weight:600;color:#e2ebf9;margin:17px 0 7px;display:block}
+textarea{display:block;resize:vertical;width:100%;min-height:59px;background:#0b1421;border:1px solid #2c4058;border-radius:7px;color:var(--ink);font:14px 'Segoe UI',sans-serif;padding:10px}
+textarea:focus{outline:1px solid var(--mint)}
+textarea::placeholder{color:#889cb2}
+.privacy{display:block;margin-top:6px}
+.reviewActions{margin-top:18px;gap:8px;flex-wrap:wrap}
+.reviewActions .plain{margin-right:auto;color:#a8c7dc}
+.reviewActions .primary{margin-top:0}
+.saveError{font-size:13px;color:var(--amber)}
+.saveError:not(:empty){margin-top:8px}
+.metric{padding-top:15px;padding-bottom:14px}
+.metric>div+div{margin-top:8px}
+.plot,.breakdown{height:168px}
+.ring{max-width:145px}
+.graph{padding-top:17px}
+@media(max-width:980px){
+ .case{gap:10px;grid-template-columns:34px minmax(140px,1.55fr) 1fr .85fr 84px 16px}
+ .guide{padding:15px;gap:11px}.steps{display:none}
+}
+@media(max-width:800px){
+ .title{flex-direction:row;align-items:center;flex-wrap:wrap}
+ .actions{width:auto}
+ .guide{margin-bottom:11px}
+ .guideactions{flex-direction:column-reverse;align-items:stretch;gap:5px}
+ .guideactions .plain{height:26px}
+ .case{padding:13px 14px;grid-template-columns:32px minmax(138px,1fr) 115px 81px 14px;gap:10px}
+ .caseTime{display:none}
+ .casesbar{gap:8px;padding:12px 14px}
+ .casesbar .search{min-width:85px}.casesbar input{width:100%}
+ .breakdown{height:auto;min-height:132px}
+}
+@media(max-width:620px){
+ .bar .version,.guide .badge{display:none}
+ .title{margin:19px 0 13px;gap:10px;align-items:flex-start;flex-direction:column}
+ .actions{display:flex;width:100%}
+ .actions>*{flex:1;height:34px}.actions select{padding-left:32px}
+ .actions .select .ic:first-child{display:block}
+ .guide{flex-direction:column;align-items:stretch;padding:14px;margin-bottom:10px}
+ .guide h2{font-size:15px}
+ #guideText{font-size:12px}
+ .guideactions{flex-direction:row;align-items:center;gap:12px}
+ .guideactions .primary{flex:1;height:36px}
+ .metric{padding-top:11px;padding-bottom:11px}
+ .tabs{gap:15px;padding:0 13px}
+ .tabs button[aria-pressed]{height:48px;font-size:13px;gap:6px}
+ .tabs button span{font-size:11px;padding:2px 5px}
+ #export{padding:0 7px;gap:5px;height:29px;font-size:11px}
+ .casesbar{flex-wrap:wrap;gap:7px;padding:10px 12px}
+ .casesbar .search{flex:1 1 100%;order:2}
+ .casesbar .select{flex:1 1 auto}.casesbar select{width:100%;font-size:12px}
+ .casesbar #resetCases{order:3;font-size:11px}
+ .case{grid-template-columns:29px minmax(120px,1fr) auto 13px;gap:3px 8px;padding:11px}
+ .signal{height:27px;width:27px}.signal .ic{width:15px}
+ .case .signal{grid-row:1/3}.case .src{grid-column:2;grid-row:2;color:var(--muted);font-size:12px}
+ .case .caseTitle{grid-row:1;grid-column:2}.caseTitle strong{font-size:13px}
+ .case .caseTitle small{display:none}
+ .case .open,.case .closed{grid-column:3;grid-row:1/3;font-size:11px;padding:4px 7px}
+ .case .arrow{grid-column:4;grid-row:1/3}
+ .caseSub{font-size:12px}
+ dialog{padding:16px}dialog h2{font-size:18px}
+ .reviewActions button{font-size:12px;height:35px;padding:0 8px}
+ .reviewActions .plain{padding:0}
+ .evidence>div{grid-template-columns:58px 1fr 68px;gap:3px;padding:7px;font-size:11px}
+ td:nth-child(6) .alert{white-space:normal;max-width:80px}
+}
+@media(max-width:365px){
+ .tabs{gap:11px;padding:0 10px}
+ .tabs button[aria-pressed]{font-size:12px}
+ #export .ic{display:none}
+ .reviewActions .plain{flex-basis:100%;justify-content:flex-start}
+ .reviewActions button{flex-grow:1}
+ .casesbar .select{min-width:100%;flex:1}
+}
+</style>
+</head>
+<body>
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-network" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></symbol>
+  <symbol id="i-source" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="7" height="6" rx="1.5"/><rect x="15" y="16" width="7" height="6" rx="1.5"/><path d="M12 8v4M5.5 16v-4h13v4"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z"/><path d="M12 10v4m0 3v.1"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14m0 3v.1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.8c0-1.1 1-1.6 2-1l12 7.3q1.5.9 0 1.8L8 20.2c-1 .6-2 .1-2-1Z" fill="currentColor"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18L14 13v6l-4 2v-8Z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <div class="brand">
+    <svg aria-hidden="true" width="43" height="38" viewBox="0 0 50 44">
+      <path d="M1 6 29 15 37 7 49 13 39 15 28 32 4 41 14 27Z" fill="#40ddc0"/>
+      <path d="m1 6 27 26-14-5Z" fill="#19867e"/><path d="m4 41 10-14 14 5Z" fill="#2aaa9f"/>
+      <path d="m1 6 28 9-1 17Z" fill="#6cf1d3"/><path d="m29 15 8-8 2 8Z" fill="#bbffed"/>
+    </svg>
+    Perch<span>SSH honeypot</span><small class="version">v2</small>
+  </div>
+  <nav><a href="/" id="liveLink">Live</a><a href="/demo" id="demoLink">Demo</a></nav>
+  <div class="tools">
+    <span id="offline" class="chip" hidden>Offline demo</span>
+    <button id="help" class="plain" aria-label="How it works"><svg class="ic"><use href="#i-help"/></svg><span>How it works</span></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="title">
+    <div><h1>Security overview</h1><div class="subtitle"><i id="stateDot"></i><span id="state">Loading events</span></div></div>
+    <div class="actions">
+      <label class="select"><svg class="ic"><use href="#i-clock"/></svg>
+        <select id="range" aria-label="Time range"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="1440">24 hours</option></select>
+        <svg class="ic"><use href="#i-down"/></svg>
+      </label>
+      <button id="report"><svg class="ic"><use href="#i-doc"/></svg>Save report</button>
+    </div>
+  </div>
+  <div id="warning" role="alert" hidden></div>
+  <section class="guide" aria-label="Guided exercise">
+    <div class="badge"><svg class="ic"><use href="#i-shield"/></svg></div>
+    <div class="guidecopy" aria-live="polite"><h2 id="guideTitle">Checking the sensor</h2><div id="guideText"></div></div>
+    <div class="steps" id="steps" aria-hidden="true"></div>
+    <div class="guideactions">
+      <button id="again" class="plain" hidden><svg class="ic"><use href="#i-replay"/></svg>Run again</button>
+      <button id="run" class="primary"><svg class="ic"><use href="#i-play"/></svg><span id="runText">Run demo</span></button>
+    </div>
+  </section>
+  <section class="stats" aria-label="Summary">
+    <div class="panel metric mint"><div><svg class="ic"><use href="#i-network"/></svg>Connections</div><div><strong id="total">0</strong><svg class="spark" aria-hidden="true"></svg></div></div>
+    <div class="panel metric blue"><div><svg class="ic"><use href="#i-source"/></svg>Unique IPs</div><div><strong id="unique">0</strong><svg class="spark" aria-hidden="true"></svg></div></div>
+    <div class="panel metric lilac"><div><svg class="ic"><use href="#i-terminal"/></svg>SSH greetings</div><div><strong id="hellos">0</strong><svg class="spark" aria-hidden="true"></svg></div></div>
+    <div class="panel metric amber"><div><svg class="ic"><use href="#i-alert"/></svg>Open alerts</div><div><strong id="alerts">0</strong><svg class="spark" aria-hidden="true"></svg></div></div>
+  </section>
+  <section class="graphs" aria-label="Traffic analysis">
+    <div class="panel graph">
+      <div class="heading"><h2>Connections over time</h2><div class="key"><i></i><span id="bucket">2 min intervals</span></div></div>
+      <div class="plot" id="plot"><svg id="area" role="img" aria-label="Connections over time"></svg><div id="tip" hidden></div></div>
+    </div>
+    <div class="panel graph">
+      <div class="heading"><h2>Traffic breakdown</h2></div>
+      <div class="breakdown">
+        <div class="ring"><svg id="ring" viewBox="0 0 132 132" aria-hidden="true"></svg><div><strong id="share">0%</strong>SSH</div></div>
+        <div id="legend"></div>
+      </div>
+    </div>
+  </section>
+  <section class="panel logs" id="records">
+    <div class="tabs">
+      <button id="alertsTab" aria-pressed="true">Alerts <span id="caseCount">0</span></button>
+      <button id="eventsTab" aria-pressed="false">Connections <span id="eventCount">0</span></button>
+      <button id="export" title="Export matching rows"><svg class="ic"><use href="#i-export"/></svg>CSV</button>
+    </div>
+    <div id="inbox">
+      <div class="casesbar">
+        <label class="search"><svg class="ic"><use href="#i-search"/></svg><input type="search" placeholder="Find a source IP" id="sourceQ" aria-label="Find a source IP" maxlength="48"></label>
+        <label class="select"><svg class="ic"><use href="#i-filter"/></svg><select id="rule" aria-label="Detection rule">
+          <option value="0">All rules</option><option value="1">Connection burst</option><option value="2">Malformed input</option><option value="4">Mixed protocols</option>
+        </select><svg class="ic"><use href="#i-down"/></svg></label>
+        <label class="select status"><select id="reviewFilter" aria-label="Review status">
+          <option value="all">Any status</option><option value="open">Open</option><option value="done">Reviewed</option>
+        </select><svg class="ic"><use href="#i-down"/></svg></label>
+        <button class="plain" id="resetCases" hidden>Reset</button>
+      </div>
+      <div id="caseRows"></div>
+      <div class="pager"><span id="caseInfo"></span><div><button id="casePrev" aria-label="Previous alerts"><svg class="ic"><use href="#i-right"/></svg></button><span id="casePage"></span><button id="caseNext" aria-label="Next alerts"><svg class="ic"><use href="#i-right"/></svg></button></div></div>
+    </div>
+    <div id="eventLog" hidden>
+    <div class="logbar">
+      <h2>Event log <span id="matches">0</span></h2>
+      <div class="filters">
+        <label class="search"><svg class="ic"><use href="#i-search"/></svg><input type="search" placeholder="Search IP or client" id="query" aria-label="Search IP or client" maxlength="80"></label>
+        <label class="select"><svg class="ic"><use href="#i-filter"/></svg><select aria-label="Filter traffic" id="type">
+           <option value="all">All traffic</option><option value="ssh">SSH</option><option value="other">Other</option><option value="invalid">Malformed</option><option value="quiet">No data</option>
+        </select><svg class="ic"><use href="#i-down"/></svg></label>
+        <button id="only" aria-pressed="false"><svg class="ic"><use href="#i-alert"/></svg>Alerts only</button>
+      </div>
+    </div>
+    <table><thead><tr><th>Time (UTC)</th><th>Source IP</th><th>Client</th><th>Observation</th><th>Hits / 60s</th><th>Rule</th><th aria-label="Details"></th></tr></thead><tbody id="rows"></tbody></table>
+    <div id="empty" hidden></div>
+    <div class="pager"><span id="pageInfo"></span><div><button id="prev" aria-label="Previous page"><svg class="ic"><use href="#i-right"/></svg></button><span id="pageNo"></span><button id="next" aria-label="Next page"><svg class="ic"><use href="#i-right"/></svg></button></div></div>
+    </div>
+  </section>
+  <footer><span>Perch · Pre-authentication SSH sensor</span><span id="foot"></span></footer>
+</main>
+<dialog id="detail" aria-labelledby="modalTitle">
+  <div class="heading"><h2 id="modalTitle"></h2><button id="close" class="plain" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div id="modalBody"></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script nonce="offline">const BOOT = {"mode":"offline","port":null,"now":1796148000000,"rows":[{"id":703,"ts":1796147995000,"source":"198.51.100.16","stage":"offer","client":"OpenSSH","offers":8,"duration":167,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":702,"ts":1796147988000,"source":"192.0.2.28","stage":"http","client":"HTTP","offers":null,"duration":10,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":701,"ts":1796147982000,"source":"203.0.113.43","stage":"banner","client":"Paramiko","offers":null,"duration":41,"recent":5,"alert":1,"reviewed":0,"note":"","revision":0},{"id":700,"ts":1796147976000,"source":"203.0.113.43","stage":"banner","client":"Paramiko","offers":null,"duration":168,"recent":4,"alert":0,"reviewed":0,"note":"","revision":0},{"id":699,"ts":1796147970000,"source":"203.0.113.43","stage":"banner","client":"Paramiko","offers":null,"duration":43,"recent":3,"alert":0,"reviewed":0,"note":"","revision":0},{"id":698,"ts":1796147964000,"source":"203.0.113.43","stage":"banner","client":"Paramiko","offers":null,"duration":117,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":697,"ts":1796147958000,"source":"203.0.113.43","stage":"banner","client":"Paramiko","offers":null,"duration":164,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":696,"ts":1796147905542,"source":"203.0.113.23","stage":"http","client":"HTTP","offers":null,"duration":21,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":695,"ts":1796147864455,"source":"203.0.113.23","stage":"offer","client":"Dropbear","offers":10,"duration":166,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":694,"ts":1796147854406,"source":"192.0.2.21","stage":"tls","client":"TLS","offers":null,"duration":149,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":693,"ts":1796147815000,"source":"192.0.2.91","stage":"bad_id","client":"Unknown","offers":null,"duration":82,"recent":3,"alert":2,"reviewed":0,"note":"","revision":0},{"id":692,"ts":1796147808000,"source":"192.0.2.91","stage":"bad_packet","client":"PuTTY","offers":null,"duration":80,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":691,"ts":1796147806902,"source":"203.0.113.10","stage":"offer","client":"OpenSSH","offers":9,"duration":72,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":690,"ts":1796147801000,"source":"192.0.2.91","stage":"bad_id","client":"Unknown","offers":null,"duration":50,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":689,"ts":1796147776390,"source":"198.51.100.22","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":688,"ts":1796147726328,"source":"192.0.2.30","stage":"offer","client":"libssh","offers":6,"duration":170,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":687,"ts":1796147720450,"source":"192.0.2.14","stage":"offer","client":"Dropbear","offers":6,"duration":82,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":686,"ts":1796147700027,"source":"203.0.113.10","stage":"offer","client":"libssh","offers":14,"duration":40,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":685,"ts":1796147693478,"source":"203.0.113.19","stage":"offer","client":"Paramiko","offers":14,"duration":97,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":684,"ts":1796147683983,"source":"192.0.2.21","stage":"offer","client":"Paramiko","offers":6,"duration":22,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":683,"ts":1796147668665,"source":"192.0.2.21","stage":"banner","client":"Go SSH","offers":null,"duration":149,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":682,"ts":1796147642327,"source":"203.0.113.29","stage":"offer","client":"OpenSSH","offers":8,"duration":161,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":681,"ts":1796147634226,"source":"198.51.100.22","stage":"offer","client":"Go SSH","offers":7,"duration":94,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":680,"ts":1796147627201,"source":"192.0.2.25","stage":"offer","client":"Go SSH","offers":6,"duration":36,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":679,"ts":1796147615992,"source":"192.0.2.21","stage":"http","client":"HTTP","offers":null,"duration":10,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":678,"ts":1796147610086,"source":"198.51.100.20","stage":"http","client":"HTTP","offers":null,"duration":36,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":677,"ts":1796147594000,"source":"198.51.100.72","stage":"tls","client":"TLS","offers":null,"duration":48,"recent":3,"alert":4,"reviewed":0,"note":"","revision":0},{"id":676,"ts":1796147590783,"source":"203.0.113.31","stage":"banner","client":"libssh","offers":null,"duration":134,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":675,"ts":1796147589385,"source":"192.0.2.34","stage":"offer","client":"Go SSH","offers":11,"duration":58,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":674,"ts":1796147586000,"source":"198.51.100.72","stage":"banner","client":"Go SSH","offers":null,"duration":21,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":673,"ts":1796147584556,"source":"192.0.2.34","stage":"banner","client":"Paramiko","offers":null,"duration":34,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":672,"ts":1796147579042,"source":"198.51.100.28","stage":"offer","client":"Go SSH","offers":12,"duration":125,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":671,"ts":1796147578000,"source":"198.51.100.72","stage":"http","client":"HTTP","offers":null,"duration":15,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":670,"ts":1796147573406,"source":"198.51.100.33","stage":"banner","client":"libssh","offers":null,"duration":130,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":669,"ts":1796147563854,"source":"203.0.113.29","stage":"offer","client":"PuTTY","offers":11,"duration":128,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":668,"ts":1796147559932,"source":"198.51.100.15","stage":"offer","client":"Go SSH","offers":7,"duration":149,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":667,"ts":1796147559659,"source":"203.0.113.10","stage":"offer","client":"Dropbear","offers":9,"duration":131,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":666,"ts":1796147550055,"source":"203.0.113.8","stage":"offer","client":"Paramiko","offers":9,"duration":93,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":665,"ts":1796147536743,"source":"192.0.2.14","stage":"offer","client":"libssh","offers":11,"duration":75,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":664,"ts":1796147523670,"source":"192.0.2.9","stage":"banner","client":"OpenSSH","offers":null,"duration":13,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":663,"ts":1796147518789,"source":"203.0.113.23","stage":"banner","client":"Dropbear","offers":null,"duration":14,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":662,"ts":1796147505006,"source":"198.51.100.27","stage":"offer","client":"PuTTY","offers":11,"duration":32,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":661,"ts":1796147491738,"source":"198.51.100.28","stage":"offer","client":"OpenSSH","offers":7,"duration":108,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":660,"ts":1796147485651,"source":"192.0.2.30","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":659,"ts":1796147482021,"source":"198.51.100.24","stage":"offer","client":"Go SSH","offers":6,"duration":105,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":658,"ts":1796147478281,"source":"203.0.113.23","stage":"offer","client":"Paramiko","offers":8,"duration":145,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":657,"ts":1796147471137,"source":"203.0.113.31","stage":"offer","client":"libssh","offers":14,"duration":3,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":656,"ts":1796147459606,"source":"198.51.100.20","stage":"bad_id","client":"Unknown","offers":null,"duration":148,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":655,"ts":1796147457805,"source":"203.0.113.23","stage":"bad_packet","client":"Dropbear","offers":null,"duration":118,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":654,"ts":1796147449256,"source":"192.0.2.9","stage":"offer","client":"Paramiko","offers":10,"duration":52,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":653,"ts":1796147395540,"source":"192.0.2.32","stage":"bad_id","client":"Unknown","offers":null,"duration":173,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":652,"ts":1796147390884,"source":"192.0.2.34","stage":"closed","client":"Unknown","offers":null,"duration":34,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":651,"ts":1796147370114,"source":"198.51.100.15","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":650,"ts":1796147357327,"source":"198.51.100.11","stage":"offer","client":"Paramiko","offers":12,"duration":106,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":649,"ts":1796147330995,"source":"198.51.100.18","stage":"banner","client":"OpenSSH","offers":null,"duration":61,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":648,"ts":1796147296635,"source":"203.0.113.29","stage":"offer","client":"OpenSSH","offers":11,"duration":115,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":647,"ts":1796147274983,"source":"192.0.2.9","stage":"offer","client":"Dropbear","offers":11,"duration":36,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":646,"ts":1796147188849,"source":"192.0.2.32","stage":"banner","client":"Dropbear","offers":null,"duration":19,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":645,"ts":1796147185843,"source":"192.0.2.30","stage":"offer","client":"Go SSH","offers":8,"duration":89,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":644,"ts":1796147165805,"source":"198.51.100.15","stage":"offer","client":"PuTTY","offers":10,"duration":146,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":643,"ts":1796147141302,"source":"198.51.100.20","stage":"offer","client":"libssh","offers":5,"duration":145,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":642,"ts":1796147103900,"source":"192.0.2.34","stage":"closed","client":"Unknown","offers":null,"duration":103,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":641,"ts":1796147100609,"source":"192.0.2.14","stage":"http","client":"HTTP","offers":null,"duration":140,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":640,"ts":1796147065697,"source":"192.0.2.32","stage":"banner","client":"Go SSH","offers":null,"duration":59,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":639,"ts":1796147049873,"source":"198.51.100.11","stage":"offer","client":"Dropbear","offers":10,"duration":21,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":638,"ts":1796147009634,"source":"198.51.100.33","stage":"banner","client":"Dropbear","offers":null,"duration":60,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":637,"ts":1796146985977,"source":"192.0.2.17","stage":"banner","client":"Go SSH","offers":null,"duration":52,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":636,"ts":1796146981848,"source":"192.0.2.14","stage":"offer","client":"libssh","offers":9,"duration":125,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":635,"ts":1796146970222,"source":"192.0.2.32","stage":"offer","client":"Dropbear","offers":10,"duration":100,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":634,"ts":1796146958940,"source":"203.0.113.8","stage":"banner","client":"Paramiko","offers":null,"duration":81,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":633,"ts":1796146957992,"source":"192.0.2.12","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":632,"ts":1796146942066,"source":"198.51.100.22","stage":"closed","client":"Unknown","offers":null,"duration":111,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":631,"ts":1796146929659,"source":"192.0.2.14","stage":"offer","client":"libssh","offers":10,"duration":145,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":630,"ts":1796146918471,"source":"198.51.100.24","stage":"http","client":"HTTP","offers":null,"duration":67,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":629,"ts":1796146905913,"source":"192.0.2.9","stage":"banner","client":"Paramiko","offers":null,"duration":170,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":628,"ts":1796146896696,"source":"192.0.2.17","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":627,"ts":1796146865404,"source":"192.0.2.17","stage":"offer","client":"Paramiko","offers":6,"duration":130,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":626,"ts":1796146835663,"source":"203.0.113.29","stage":"offer","client":"libssh","offers":12,"duration":159,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":625,"ts":1796146832721,"source":"192.0.2.17","stage":"offer","client":"PuTTY","offers":8,"duration":87,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":624,"ts":1796146823925,"source":"192.0.2.25","stage":"banner","client":"OpenSSH","offers":null,"duration":157,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":623,"ts":1796146822821,"source":"192.0.2.21","stage":"closed","client":"Unknown","offers":null,"duration":171,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":622,"ts":1796146819370,"source":"198.51.100.15","stage":"banner","client":"OpenSSH","offers":null,"duration":39,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":621,"ts":1796146815532,"source":"192.0.2.21","stage":"offer","client":"Dropbear","offers":6,"duration":158,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":620,"ts":1796146813946,"source":"203.0.113.8","stage":"offer","client":"OpenSSH","offers":11,"duration":144,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":619,"ts":1796146808396,"source":"203.0.113.10","stage":"banner","client":"OpenSSH","offers":null,"duration":92,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":618,"ts":1796146754991,"source":"198.51.100.28","stage":"offer","client":"PuTTY","offers":9,"duration":145,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":617,"ts":1796146754797,"source":"192.0.2.14","stage":"tls","client":"TLS","offers":null,"duration":148,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":616,"ts":1796146754283,"source":"192.0.2.34","stage":"offer","client":"Go SSH","offers":5,"duration":71,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":615,"ts":1796146751259,"source":"203.0.113.23","stage":"offer","client":"Dropbear","offers":14,"duration":148,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":614,"ts":1796146741333,"source":"198.51.100.15","stage":"offer","client":"OpenSSH","offers":9,"duration":39,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":613,"ts":1796146728717,"source":"192.0.2.17","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":612,"ts":1796146714424,"source":"192.0.2.17","stage":"offer","client":"PuTTY","offers":5,"duration":5,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":611,"ts":1796146701000,"source":"203.0.113.51","stage":"offer","client":"OpenSSH","offers":10,"duration":72,"recent":8,"alert":0,"reviewed":0,"note":"","revision":0},{"id":610,"ts":1796146698000,"source":"203.0.113.51","stage":"offer","client":"OpenSSH","offers":8,"duration":120,"recent":7,"alert":0,"reviewed":0,"note":"","revision":0},{"id":609,"ts":1796146695000,"source":"203.0.113.51","stage":"offer","client":"OpenSSH","offers":11,"duration":56,"recent":6,"alert":0,"reviewed":0,"note":"","revision":0},{"id":608,"ts":1796146692000,"source":"203.0.113.51","stage":"offer","client":"OpenSSH","offers":10,"duration":124,"recent":5,"alert":1,"reviewed":0,"note":"","revision":0},{"id":607,"ts":1796146689000,"source":"203.0.113.51","stage":"offer","client":"OpenSSH","offers":7,"duration":65,"recent":4,"alert":0,"reviewed":0,"note":"","revision":0},{"id":606,"ts":1796146686000,"source":"203.0.113.51","stage":"offer","client":"OpenSSH","offers":12,"duration":141,"recent":3,"alert":0,"reviewed":0,"note":"","revision":0},{"id":605,"ts":1796146683000,"source":"203.0.113.51","stage":"offer","client":"OpenSSH","offers":14,"duration":41,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":604,"ts":1796146680000,"source":"203.0.113.51","stage":"offer","client":"OpenSSH","offers":5,"duration":25,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":603,"ts":1796146672828,"source":"203.0.113.31","stage":"tls","client":"TLS","offers":null,"duration":53,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":602,"ts":1796146670114,"source":"203.0.113.10","stage":"bad_id","client":"Unknown","offers":null,"duration":25,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":601,"ts":1796146642368,"source":"192.0.2.32","stage":"banner","client":"libssh","offers":null,"duration":166,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":600,"ts":1796146637768,"source":"198.51.100.22","stage":"tls","client":"TLS","offers":null,"duration":95,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":599,"ts":1796146625120,"source":"203.0.113.19","stage":"bad_packet","client":"Go SSH","offers":null,"duration":115,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":598,"ts":1796146606302,"source":"203.0.113.10","stage":"closed","client":"Unknown","offers":null,"duration":146,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":597,"ts":1796146522496,"source":"198.51.100.18","stage":"http","client":"HTTP","offers":null,"duration":170,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":596,"ts":1796146503120,"source":"192.0.2.30","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":595,"ts":1796146465488,"source":"192.0.2.32","stage":"offer","client":"Dropbear","offers":10,"duration":160,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":594,"ts":1796146404336,"source":"192.0.2.34","stage":"banner","client":"Go SSH","offers":null,"duration":74,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":593,"ts":1796146389829,"source":"192.0.2.16","stage":"offer","client":"Dropbear","offers":13,"duration":128,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":592,"ts":1796146354639,"source":"192.0.2.14","stage":"banner","client":"libssh","offers":null,"duration":140,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":591,"ts":1796146345393,"source":"203.0.113.29","stage":"http","client":"HTTP","offers":null,"duration":45,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":590,"ts":1796146276894,"source":"198.51.100.35","stage":"banner","client":"PuTTY","offers":null,"duration":13,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":589,"ts":1796146275340,"source":"192.0.2.21","stage":"offer","client":"libssh","offers":7,"duration":143,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":588,"ts":1796146267388,"source":"192.0.2.30","stage":"offer","client":"OpenSSH","offers":12,"duration":156,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":587,"ts":1796146257519,"source":"198.51.100.27","stage":"offer","client":"PuTTY","offers":7,"duration":158,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":586,"ts":1796146253492,"source":"198.51.100.33","stage":"offer","client":"Go SSH","offers":14,"duration":113,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":585,"ts":1796146252438,"source":"198.51.100.27","stage":"http","client":"HTTP","offers":null,"duration":161,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":584,"ts":1796146249941,"source":"203.0.113.13","stage":"tls","client":"TLS","offers":null,"duration":125,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":583,"ts":1796146206646,"source":"203.0.113.31","stage":"offer","client":"PuTTY","offers":6,"duration":38,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":582,"ts":1796146194241,"source":"198.51.100.18","stage":"closed","client":"Unknown","offers":null,"duration":165,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":581,"ts":1796146134835,"source":"198.51.100.15","stage":"offer","client":"Paramiko","offers":7,"duration":52,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":580,"ts":1796146101325,"source":"203.0.113.19","stage":"banner","client":"Paramiko","offers":null,"duration":128,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":579,"ts":1796146091065,"source":"198.51.100.20","stage":"bad_id","client":"Unknown","offers":null,"duration":127,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":578,"ts":1796146088880,"source":"192.0.2.17","stage":"banner","client":"Dropbear","offers":null,"duration":19,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":577,"ts":1796146067335,"source":"198.51.100.35","stage":"offer","client":"Dropbear","offers":12,"duration":171,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":576,"ts":1796146062352,"source":"192.0.2.26","stage":"offer","client":"libssh","offers":11,"duration":141,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":575,"ts":1796146024920,"source":"198.51.100.18","stage":"offer","client":"Go SSH","offers":7,"duration":121,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":574,"ts":1796146024565,"source":"192.0.2.14","stage":"offer","client":"libssh","offers":11,"duration":102,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":573,"ts":1796146017833,"source":"192.0.2.30","stage":"http","client":"HTTP","offers":null,"duration":10,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":572,"ts":1796146010011,"source":"203.0.113.23","stage":"offer","client":"PuTTY","offers":13,"duration":103,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":571,"ts":1796146005902,"source":"192.0.2.34","stage":"banner","client":"Paramiko","offers":null,"duration":16,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":570,"ts":1796145978880,"source":"203.0.113.31","stage":"offer","client":"OpenSSH","offers":9,"duration":90,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":569,"ts":1796145978854,"source":"198.51.100.24","stage":"offer","client":"Go SSH","offers":7,"duration":88,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":568,"ts":1796145961209,"source":"192.0.2.14","stage":"banner","client":"OpenSSH","offers":null,"duration":153,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":567,"ts":1796145958398,"source":"198.51.100.15","stage":"offer","client":"OpenSSH","offers":7,"duration":60,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":566,"ts":1796145954895,"source":"198.51.100.22","stage":"bad_id","client":"Unknown","offers":null,"duration":113,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":565,"ts":1796145939647,"source":"192.0.2.14","stage":"closed","client":"Unknown","offers":null,"duration":165,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":564,"ts":1796145938952,"source":"192.0.2.26","stage":"banner","client":"PuTTY","offers":null,"duration":33,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":563,"ts":1796145931099,"source":"192.0.2.30","stage":"offer","client":"PuTTY","offers":6,"duration":9,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":562,"ts":1796145921097,"source":"198.51.100.28","stage":"bad_packet","client":"OpenSSH","offers":null,"duration":67,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":561,"ts":1796145916651,"source":"192.0.2.9","stage":"offer","client":"Dropbear","offers":7,"duration":7,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":560,"ts":1796145908981,"source":"192.0.2.9","stage":"bad_packet","client":"Paramiko","offers":null,"duration":173,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":559,"ts":1796145906539,"source":"192.0.2.21","stage":"tls","client":"TLS","offers":null,"duration":63,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":558,"ts":1796145901318,"source":"203.0.113.29","stage":"banner","client":"PuTTY","offers":null,"duration":157,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":557,"ts":1796145897508,"source":"203.0.113.31","stage":"offer","client":"Go SSH","offers":12,"duration":110,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":556,"ts":1796145885879,"source":"198.51.100.27","stage":"offer","client":"Paramiko","offers":14,"duration":6,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":555,"ts":1796145878978,"source":"192.0.2.16","stage":"banner","client":"PuTTY","offers":null,"duration":95,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":554,"ts":1796145877849,"source":"203.0.113.23","stage":"offer","client":"Paramiko","offers":7,"duration":134,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":553,"ts":1796145858359,"source":"203.0.113.10","stage":"offer","client":"libssh","offers":9,"duration":99,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":552,"ts":1796145845481,"source":"192.0.2.34","stage":"offer","client":"PuTTY","offers":14,"duration":90,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":551,"ts":1796145833142,"source":"192.0.2.21","stage":"offer","client":"Paramiko","offers":7,"duration":108,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":550,"ts":1796145811010,"source":"192.0.2.25","stage":"bad_id","client":"Unknown","offers":null,"duration":166,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":549,"ts":1796145807381,"source":"203.0.113.19","stage":"banner","client":"Paramiko","offers":null,"duration":147,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":548,"ts":1796145793607,"source":"203.0.113.29","stage":"closed","client":"Unknown","offers":null,"duration":48,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":547,"ts":1796145782436,"source":"192.0.2.32","stage":"offer","client":"OpenSSH","offers":13,"duration":9,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":546,"ts":1796145773817,"source":"192.0.2.32","stage":"http","client":"HTTP","offers":null,"duration":158,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":545,"ts":1796145762315,"source":"198.51.100.33","stage":"tls","client":"TLS","offers":null,"duration":13,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":544,"ts":1796145745617,"source":"192.0.2.17","stage":"tls","client":"TLS","offers":null,"duration":36,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":543,"ts":1796145743810,"source":"198.51.100.20","stage":"offer","client":"Dropbear","offers":14,"duration":117,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":542,"ts":1796145706649,"source":"192.0.2.30","stage":"offer","client":"Paramiko","offers":5,"duration":114,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":541,"ts":1796145695147,"source":"198.51.100.27","stage":"banner","client":"OpenSSH","offers":null,"duration":92,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":540,"ts":1796145682216,"source":"203.0.113.23","stage":"offer","client":"OpenSSH","offers":10,"duration":165,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":539,"ts":1796145600051,"source":"198.51.100.15","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":538,"ts":1796145588679,"source":"192.0.2.21","stage":"bad_packet","client":"Paramiko","offers":null,"duration":105,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":537,"ts":1796145548488,"source":"192.0.2.17","stage":"banner","client":"Go SSH","offers":null,"duration":171,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":536,"ts":1796145508792,"source":"192.0.2.21","stage":"bad_id","client":"Unknown","offers":null,"duration":62,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":535,"ts":1796145471000,"source":"192.0.2.84","stage":"offer","client":"OpenSSH","offers":8,"duration":50,"recent":8,"alert":0,"reviewed":0,"note":"","revision":0},{"id":534,"ts":1796145468000,"source":"192.0.2.84","stage":"offer","client":"OpenSSH","offers":12,"duration":42,"recent":7,"alert":0,"reviewed":0,"note":"","revision":0},{"id":533,"ts":1796145465000,"source":"192.0.2.84","stage":"offer","client":"OpenSSH","offers":8,"duration":132,"recent":6,"alert":0,"reviewed":0,"note":"","revision":0},{"id":532,"ts":1796145462722,"source":"203.0.113.19","stage":"banner","client":"Dropbear","offers":null,"duration":40,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":531,"ts":1796145462000,"source":"192.0.2.84","stage":"offer","client":"OpenSSH","offers":12,"duration":34,"recent":5,"alert":1,"reviewed":0,"note":"","revision":0},{"id":530,"ts":1796145459000,"source":"192.0.2.84","stage":"offer","client":"OpenSSH","offers":8,"duration":29,"recent":4,"alert":0,"reviewed":0,"note":"","revision":0},{"id":529,"ts":1796145456000,"source":"192.0.2.84","stage":"offer","client":"OpenSSH","offers":6,"duration":158,"recent":3,"alert":0,"reviewed":0,"note":"","revision":0},{"id":528,"ts":1796145453000,"source":"192.0.2.84","stage":"offer","client":"OpenSSH","offers":8,"duration":62,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":527,"ts":1796145450000,"source":"192.0.2.84","stage":"offer","client":"OpenSSH","offers":9,"duration":164,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":526,"ts":1796145447427,"source":"192.0.2.14","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":525,"ts":1796145446353,"source":"203.0.113.13","stage":"bad_id","client":"Unknown","offers":null,"duration":21,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":524,"ts":1796145433644,"source":"192.0.2.25","stage":"offer","client":"Go SSH","offers":13,"duration":136,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":523,"ts":1796145391594,"source":"192.0.2.16","stage":"offer","client":"Dropbear","offers":6,"duration":172,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":522,"ts":1796145390278,"source":"203.0.113.13","stage":"http","client":"HTTP","offers":null,"duration":29,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":521,"ts":1796145352720,"source":"203.0.113.29","stage":"offer","client":"Paramiko","offers":8,"duration":140,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":520,"ts":1796145349701,"source":"203.0.113.13","stage":"offer","client":"Go SSH","offers":9,"duration":2,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":519,"ts":1796145279982,"source":"203.0.113.10","stage":"bad_id","client":"Unknown","offers":null,"duration":78,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":518,"ts":1796145271458,"source":"198.51.100.20","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":517,"ts":1796145254232,"source":"198.51.100.33","stage":"offer","client":"libssh","offers":7,"duration":82,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":516,"ts":1796145234458,"source":"198.51.100.27","stage":"offer","client":"Dropbear","offers":7,"duration":85,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":515,"ts":1796145197644,"source":"192.0.2.25","stage":"offer","client":"Go SSH","offers":7,"duration":116,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":514,"ts":1796145175920,"source":"192.0.2.16","stage":"offer","client":"Paramiko","offers":6,"duration":140,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":513,"ts":1796145134725,"source":"198.51.100.33","stage":"offer","client":"OpenSSH","offers":10,"duration":121,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":512,"ts":1796145094502,"source":"203.0.113.29","stage":"http","client":"HTTP","offers":null,"duration":70,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":511,"ts":1796145087895,"source":"198.51.100.22","stage":"offer","client":"Paramiko","offers":12,"duration":77,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":510,"ts":1796145086384,"source":"192.0.2.30","stage":"offer","client":"Dropbear","offers":11,"duration":128,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":509,"ts":1796145068571,"source":"203.0.113.31","stage":"bad_packet","client":"Dropbear","offers":null,"duration":94,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":508,"ts":1796145041797,"source":"198.51.100.35","stage":"offer","client":"Go SSH","offers":9,"duration":68,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":507,"ts":1796145031866,"source":"203.0.113.13","stage":"offer","client":"OpenSSH","offers":6,"duration":79,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":506,"ts":1796145010695,"source":"192.0.2.26","stage":"bad_id","client":"Unknown","offers":null,"duration":67,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":505,"ts":1796144998443,"source":"192.0.2.34","stage":"tls","client":"TLS","offers":null,"duration":46,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":504,"ts":1796144977097,"source":"198.51.100.27","stage":"closed","client":"Unknown","offers":null,"duration":45,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":503,"ts":1796144956503,"source":"192.0.2.12","stage":"offer","client":"libssh","offers":9,"duration":3,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":502,"ts":1796144938984,"source":"198.51.100.11","stage":"http","client":"HTTP","offers":null,"duration":115,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":501,"ts":1796144937492,"source":"203.0.113.29","stage":"offer","client":"libssh","offers":11,"duration":28,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":500,"ts":1796144937404,"source":"198.51.100.33","stage":"offer","client":"Go SSH","offers":9,"duration":14,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":499,"ts":1796144923014,"source":"192.0.2.26","stage":"offer","client":"Dropbear","offers":13,"duration":156,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":498,"ts":1796144918271,"source":"192.0.2.34","stage":"offer","client":"libssh","offers":6,"duration":95,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":497,"ts":1796144913911,"source":"192.0.2.32","stage":"http","client":"HTTP","offers":null,"duration":56,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":496,"ts":1796144899267,"source":"198.51.100.20","stage":"banner","client":"OpenSSH","offers":null,"duration":73,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":495,"ts":1796144841855,"source":"203.0.113.13","stage":"bad_id","client":"Unknown","offers":null,"duration":63,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":494,"ts":1796144832872,"source":"192.0.2.16","stage":"offer","client":"libssh","offers":12,"duration":158,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":493,"ts":1796144798627,"source":"198.51.100.35","stage":"http","client":"HTTP","offers":null,"duration":55,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":492,"ts":1796144780898,"source":"198.51.100.15","stage":"offer","client":"Paramiko","offers":11,"duration":172,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":491,"ts":1796144770110,"source":"198.51.100.28","stage":"offer","client":"Go SSH","offers":7,"duration":58,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":490,"ts":1796144765558,"source":"198.51.100.35","stage":"offer","client":"Dropbear","offers":7,"duration":169,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":489,"ts":1796144723278,"source":"203.0.113.23","stage":"bad_id","client":"Unknown","offers":null,"duration":113,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":488,"ts":1796144717854,"source":"198.51.100.15","stage":"offer","client":"Paramiko","offers":9,"duration":174,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":487,"ts":1796144647550,"source":"192.0.2.26","stage":"http","client":"HTTP","offers":null,"duration":29,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":486,"ts":1796144607192,"source":"198.51.100.24","stage":"http","client":"HTTP","offers":null,"duration":58,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":485,"ts":1796144571893,"source":"192.0.2.34","stage":"offer","client":"Go SSH","offers":11,"duration":54,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":484,"ts":1796144564991,"source":"192.0.2.32","stage":"bad_id","client":"Unknown","offers":null,"duration":52,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":483,"ts":1796144560591,"source":"192.0.2.30","stage":"bad_packet","client":"Paramiko","offers":null,"duration":128,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":482,"ts":1796144512081,"source":"198.51.100.20","stage":"offer","client":"Dropbear","offers":8,"duration":35,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":481,"ts":1796144427035,"source":"192.0.2.21","stage":"offer","client":"Paramiko","offers":7,"duration":62,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":480,"ts":1796144266905,"source":"192.0.2.14","stage":"offer","client":"Go SSH","offers":9,"duration":20,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":479,"ts":1796144248007,"source":"203.0.113.19","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":478,"ts":1796144160946,"source":"198.51.100.24","stage":"banner","client":"OpenSSH","offers":null,"duration":55,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":477,"ts":1796144007853,"source":"192.0.2.34","stage":"offer","client":"OpenSSH","offers":13,"duration":14,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":476,"ts":1796143629080,"source":"198.51.100.20","stage":"offer","client":"PuTTY","offers":9,"duration":44,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":475,"ts":1796143455946,"source":"198.51.100.33","stage":"offer","client":"Go SSH","offers":11,"duration":44,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":474,"ts":1796143049045,"source":"192.0.2.21","stage":"offer","client":"OpenSSH","offers":9,"duration":19,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":473,"ts":1796142906961,"source":"198.51.100.27","stage":"banner","client":"PuTTY","offers":null,"duration":93,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":472,"ts":1796142552932,"source":"192.0.2.21","stage":"banner","client":"libssh","offers":null,"duration":94,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":471,"ts":1796142551667,"source":"198.51.100.35","stage":"banner","client":"Dropbear","offers":null,"duration":95,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":470,"ts":1796142449143,"source":"192.0.2.14","stage":"offer","client":"PuTTY","offers":14,"duration":129,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":469,"ts":1796142298104,"source":"198.51.100.24","stage":"banner","client":"OpenSSH","offers":null,"duration":15,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":468,"ts":1796142223602,"source":"203.0.113.23","stage":"http","client":"HTTP","offers":null,"duration":17,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":467,"ts":1796142141693,"source":"192.0.2.26","stage":"banner","client":"libssh","offers":null,"duration":21,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":466,"ts":1796141774665,"source":"198.51.100.28","stage":"offer","client":"PuTTY","offers":13,"duration":15,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":465,"ts":1796141685561,"source":"198.51.100.22","stage":"http","client":"HTTP","offers":null,"duration":81,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":464,"ts":1796141570055,"source":"198.51.100.27","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":463,"ts":1796141458283,"source":"198.51.100.20","stage":"banner","client":"Dropbear","offers":null,"duration":53,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":462,"ts":1796141232256,"source":"203.0.113.13","stage":"offer","client":"Paramiko","offers":14,"duration":46,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":461,"ts":1796141209966,"source":"198.51.100.28","stage":"bad_packet","client":"Paramiko","offers":null,"duration":90,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":460,"ts":1796141198413,"source":"198.51.100.28","stage":"offer","client":"Paramiko","offers":10,"duration":48,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":459,"ts":1796141079384,"source":"203.0.113.31","stage":"offer","client":"Dropbear","offers":10,"duration":111,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":458,"ts":1796141000367,"source":"192.0.2.30","stage":"closed","client":"Unknown","offers":null,"duration":158,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":457,"ts":1796140951473,"source":"192.0.2.12","stage":"http","client":"HTTP","offers":null,"duration":111,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":456,"ts":1796140876905,"source":"198.51.100.24","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":455,"ts":1796140178368,"source":"192.0.2.16","stage":"offer","client":"OpenSSH","offers":6,"duration":46,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":454,"ts":1796140004227,"source":"192.0.2.9","stage":"offer","client":"libssh","offers":8,"duration":143,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":453,"ts":1796139743257,"source":"203.0.113.23","stage":"offer","client":"OpenSSH","offers":6,"duration":131,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":452,"ts":1796139611765,"source":"198.51.100.20","stage":"offer","client":"Dropbear","offers":14,"duration":110,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":451,"ts":1796139607739,"source":"192.0.2.25","stage":"offer","client":"Go SSH","offers":12,"duration":99,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":450,"ts":1796139517237,"source":"203.0.113.23","stage":"banner","client":"PuTTY","offers":null,"duration":38,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":449,"ts":1796139196309,"source":"198.51.100.35","stage":"banner","client":"Go SSH","offers":null,"duration":53,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":448,"ts":1796138982168,"source":"192.0.2.30","stage":"offer","client":"Go SSH","offers":14,"duration":98,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":447,"ts":1796138706103,"source":"203.0.113.23","stage":"banner","client":"Paramiko","offers":null,"duration":69,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":446,"ts":1796138575848,"source":"198.51.100.33","stage":"banner","client":"OpenSSH","offers":null,"duration":29,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":445,"ts":1796138227446,"source":"192.0.2.30","stage":"banner","client":"Dropbear","offers":null,"duration":2,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":444,"ts":1796137891689,"source":"198.51.100.18","stage":"banner","client":"Go SSH","offers":null,"duration":134,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":443,"ts":1796137872447,"source":"192.0.2.30","stage":"http","client":"HTTP","offers":null,"duration":61,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":442,"ts":1796137698927,"source":"203.0.113.10","stage":"banner","client":"Dropbear","offers":null,"duration":163,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":441,"ts":1796137674019,"source":"203.0.113.8","stage":"banner","client":"Dropbear","offers":null,"duration":152,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":440,"ts":1796137660281,"source":"192.0.2.26","stage":"offer","client":"Go SSH","offers":14,"duration":73,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":439,"ts":1796137549344,"source":"192.0.2.34","stage":"offer","client":"Go SSH","offers":11,"duration":103,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":438,"ts":1796137525765,"source":"192.0.2.34","stage":"tls","client":"TLS","offers":null,"duration":97,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":437,"ts":1796137402470,"source":"192.0.2.25","stage":"offer","client":"PuTTY","offers":6,"duration":44,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":436,"ts":1796137396670,"source":"192.0.2.34","stage":"http","client":"HTTP","offers":null,"duration":164,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":435,"ts":1796136637167,"source":"203.0.113.19","stage":"tls","client":"TLS","offers":null,"duration":128,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":434,"ts":1796136474919,"source":"203.0.113.13","stage":"bad_id","client":"Unknown","offers":null,"duration":120,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":433,"ts":1796136283929,"source":"198.51.100.33","stage":"banner","client":"Dropbear","offers":null,"duration":142,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":432,"ts":1796136136736,"source":"192.0.2.14","stage":"http","client":"HTTP","offers":null,"duration":123,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":431,"ts":1796136124888,"source":"198.51.100.18","stage":"banner","client":"OpenSSH","offers":null,"duration":49,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":430,"ts":1796135989319,"source":"203.0.113.8","stage":"offer","client":"PuTTY","offers":12,"duration":88,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":429,"ts":1796135952051,"source":"192.0.2.34","stage":"banner","client":"Dropbear","offers":null,"duration":122,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":428,"ts":1796135933113,"source":"192.0.2.14","stage":"offer","client":"PuTTY","offers":9,"duration":156,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":427,"ts":1796135862420,"source":"198.51.100.24","stage":"offer","client":"Dropbear","offers":5,"duration":61,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":426,"ts":1796135827177,"source":"198.51.100.15","stage":"offer","client":"Paramiko","offers":8,"duration":53,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":425,"ts":1796135593604,"source":"192.0.2.17","stage":"bad_packet","client":"Paramiko","offers":null,"duration":61,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":424,"ts":1796135035023,"source":"192.0.2.30","stage":"banner","client":"OpenSSH","offers":null,"duration":81,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":423,"ts":1796134688554,"source":"198.51.100.27","stage":"bad_id","client":"Unknown","offers":null,"duration":155,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":422,"ts":1796134646515,"source":"203.0.113.31","stage":"closed","client":"Unknown","offers":null,"duration":168,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":421,"ts":1796134624832,"source":"203.0.113.31","stage":"bad_id","client":"Unknown","offers":null,"duration":65,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":420,"ts":1796134582561,"source":"192.0.2.17","stage":"offer","client":"PuTTY","offers":12,"duration":62,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":419,"ts":1796134045706,"source":"203.0.113.29","stage":"closed","client":"Unknown","offers":null,"duration":137,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":418,"ts":1796134033731,"source":"192.0.2.14","stage":"banner","client":"OpenSSH","offers":null,"duration":53,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":417,"ts":1796134004458,"source":"203.0.113.19","stage":"banner","client":"Dropbear","offers":null,"duration":158,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":416,"ts":1796133812288,"source":"203.0.113.23","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":415,"ts":1796133737778,"source":"192.0.2.30","stage":"banner","client":"PuTTY","offers":null,"duration":62,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":414,"ts":1796133550717,"source":"203.0.113.19","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":413,"ts":1796133512204,"source":"198.51.100.11","stage":"bad_packet","client":"Paramiko","offers":null,"duration":168,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":412,"ts":1796133378336,"source":"203.0.113.19","stage":"offer","client":"Go SSH","offers":7,"duration":129,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":411,"ts":1796133240162,"source":"198.51.100.28","stage":"offer","client":"OpenSSH","offers":11,"duration":54,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":410,"ts":1796133185222,"source":"198.51.100.22","stage":"banner","client":"Paramiko","offers":null,"duration":153,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":409,"ts":1796132968171,"source":"198.51.100.27","stage":"offer","client":"Paramiko","offers":10,"duration":91,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":408,"ts":1796132840492,"source":"203.0.113.23","stage":"offer","client":"libssh","offers":5,"duration":161,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":407,"ts":1796132761315,"source":"203.0.113.10","stage":"offer","client":"libssh","offers":8,"duration":105,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":406,"ts":1796132505662,"source":"203.0.113.13","stage":"banner","client":"Go SSH","offers":null,"duration":136,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":405,"ts":1796132087760,"source":"192.0.2.34","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":404,"ts":1796131930784,"source":"203.0.113.19","stage":"offer","client":"OpenSSH","offers":5,"duration":122,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":403,"ts":1796131872480,"source":"198.51.100.22","stage":"banner","client":"Go SSH","offers":null,"duration":5,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":402,"ts":1796131641790,"source":"203.0.113.23","stage":"banner","client":"libssh","offers":null,"duration":171,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":401,"ts":1796131280350,"source":"203.0.113.10","stage":"banner","client":"Go SSH","offers":null,"duration":67,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":400,"ts":1796131204346,"source":"198.51.100.11","stage":"tls","client":"TLS","offers":null,"duration":155,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":399,"ts":1796131148418,"source":"198.51.100.15","stage":"offer","client":"libssh","offers":9,"duration":96,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":398,"ts":1796130988489,"source":"198.51.100.33","stage":"http","client":"HTTP","offers":null,"duration":162,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":397,"ts":1796130980029,"source":"198.51.100.20","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":396,"ts":1796130970678,"source":"203.0.113.13","stage":"http","client":"HTTP","offers":null,"duration":161,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":395,"ts":1796130934621,"source":"198.51.100.22","stage":"offer","client":"PuTTY","offers":6,"duration":52,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":394,"ts":1796130367874,"source":"198.51.100.24","stage":"bad_id","client":"Unknown","offers":null,"duration":153,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":393,"ts":1796130221823,"source":"203.0.113.19","stage":"offer","client":"libssh","offers":5,"duration":20,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":392,"ts":1796130138666,"source":"192.0.2.34","stage":"offer","client":"Paramiko","offers":14,"duration":157,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":391,"ts":1796129009434,"source":"192.0.2.21","stage":"offer","client":"libssh","offers":14,"duration":86,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":390,"ts":1796128806099,"source":"192.0.2.32","stage":"bad_id","client":"Unknown","offers":null,"duration":147,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":389,"ts":1796128765940,"source":"198.51.100.15","stage":"tls","client":"TLS","offers":null,"duration":26,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":388,"ts":1796128627592,"source":"192.0.2.12","stage":"bad_id","client":"Unknown","offers":null,"duration":136,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":387,"ts":1796128597849,"source":"198.51.100.18","stage":"offer","client":"Paramiko","offers":9,"duration":107,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":386,"ts":1796128374122,"source":"203.0.113.10","stage":"bad_id","client":"Unknown","offers":null,"duration":28,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":385,"ts":1796128289377,"source":"198.51.100.20","stage":"banner","client":"PuTTY","offers":null,"duration":148,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":384,"ts":1796128236963,"source":"198.51.100.11","stage":"bad_id","client":"Unknown","offers":null,"duration":53,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":383,"ts":1796128138179,"source":"192.0.2.14","stage":"offer","client":"Paramiko","offers":9,"duration":23,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":382,"ts":1796127953895,"source":"203.0.113.8","stage":"bad_packet","client":"PuTTY","offers":null,"duration":155,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":381,"ts":1796127950985,"source":"198.51.100.18","stage":"tls","client":"TLS","offers":null,"duration":141,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":380,"ts":1796127502344,"source":"203.0.113.19","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":379,"ts":1796127341341,"source":"198.51.100.24","stage":"offer","client":"libssh","offers":11,"duration":71,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":378,"ts":1796127217845,"source":"198.51.100.24","stage":"bad_id","client":"Unknown","offers":null,"duration":40,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":377,"ts":1796127118010,"source":"192.0.2.12","stage":"bad_id","client":"Unknown","offers":null,"duration":139,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":376,"ts":1796126938978,"source":"198.51.100.24","stage":"offer","client":"OpenSSH","offers":11,"duration":13,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":375,"ts":1796126863542,"source":"198.51.100.18","stage":"banner","client":"libssh","offers":null,"duration":87,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":374,"ts":1796126740219,"source":"203.0.113.19","stage":"http","client":"HTTP","offers":null,"duration":21,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":373,"ts":1796126468501,"source":"198.51.100.24","stage":"offer","client":"libssh","offers":10,"duration":132,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":372,"ts":1796126221297,"source":"198.51.100.22","stage":"bad_packet","client":"libssh","offers":null,"duration":143,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":371,"ts":1796126050217,"source":"203.0.113.13","stage":"offer","client":"PuTTY","offers":6,"duration":102,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":370,"ts":1796126024556,"source":"198.51.100.27","stage":"offer","client":"PuTTY","offers":8,"duration":172,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":369,"ts":1796125898761,"source":"203.0.113.8","stage":"http","client":"HTTP","offers":null,"duration":14,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":368,"ts":1796125546795,"source":"203.0.113.31","stage":"bad_id","client":"Unknown","offers":null,"duration":155,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":367,"ts":1796125392174,"source":"203.0.113.8","stage":"banner","client":"PuTTY","offers":null,"duration":118,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":366,"ts":1796125324695,"source":"192.0.2.30","stage":"offer","client":"libssh","offers":7,"duration":139,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":365,"ts":1796125309886,"source":"192.0.2.12","stage":"offer","client":"Go SSH","offers":13,"duration":134,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":364,"ts":1796125296408,"source":"192.0.2.30","stage":"offer","client":"Paramiko","offers":7,"duration":56,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":363,"ts":1796124792000,"source":"198.51.100.18","stage":"http","client":"HTTP","offers":null,"duration":25,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":362,"ts":1796124741577,"source":"192.0.2.34","stage":"offer","client":"OpenSSH","offers":7,"duration":143,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":361,"ts":1796124542570,"source":"198.51.100.11","stage":"closed","client":"Unknown","offers":null,"duration":90,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":360,"ts":1796124466196,"source":"203.0.113.31","stage":"http","client":"HTTP","offers":null,"duration":125,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":359,"ts":1796123574139,"source":"198.51.100.20","stage":"offer","client":"libssh","offers":7,"duration":163,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":358,"ts":1796123294930,"source":"198.51.100.11","stage":"offer","client":"Go SSH","offers":7,"duration":119,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":357,"ts":1796123198410,"source":"203.0.113.10","stage":"http","client":"HTTP","offers":null,"duration":171,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":356,"ts":1796123070663,"source":"203.0.113.13","stage":"banner","client":"Dropbear","offers":null,"duration":171,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":355,"ts":1796122490045,"source":"198.51.100.20","stage":"offer","client":"Dropbear","offers":14,"duration":130,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":354,"ts":1796122457777,"source":"192.0.2.34","stage":"tls","client":"TLS","offers":null,"duration":170,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":353,"ts":1796122214533,"source":"203.0.113.13","stage":"banner","client":"Dropbear","offers":null,"duration":164,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":352,"ts":1796122191460,"source":"192.0.2.21","stage":"closed","client":"Unknown","offers":null,"duration":128,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":351,"ts":1796121586863,"source":"203.0.113.13","stage":"offer","client":"Go SSH","offers":12,"duration":6,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":350,"ts":1796121296501,"source":"192.0.2.12","stage":"offer","client":"Go SSH","offers":12,"duration":43,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":349,"ts":1796121212339,"source":"198.51.100.24","stage":"http","client":"HTTP","offers":null,"duration":43,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":348,"ts":1796121182869,"source":"192.0.2.14","stage":"offer","client":"OpenSSH","offers":10,"duration":71,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":347,"ts":1796121152277,"source":"192.0.2.34","stage":"offer","client":"Go SSH","offers":6,"duration":118,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":346,"ts":1796120936807,"source":"192.0.2.25","stage":"tls","client":"TLS","offers":null,"duration":19,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":345,"ts":1796120840822,"source":"192.0.2.14","stage":"offer","client":"Paramiko","offers":10,"duration":57,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":344,"ts":1796120791314,"source":"192.0.2.32","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":343,"ts":1796120707774,"source":"198.51.100.27","stage":"bad_packet","client":"PuTTY","offers":null,"duration":96,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":342,"ts":1796120640422,"source":"203.0.113.29","stage":"offer","client":"Dropbear","offers":5,"duration":127,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":341,"ts":1796120621830,"source":"192.0.2.34","stage":"closed","client":"Unknown","offers":null,"duration":35,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":340,"ts":1796120218258,"source":"192.0.2.34","stage":"banner","client":"Paramiko","offers":null,"duration":4,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":339,"ts":1796119826494,"source":"192.0.2.9","stage":"bad_id","client":"Unknown","offers":null,"duration":27,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":338,"ts":1796119769435,"source":"198.51.100.33","stage":"offer","client":"Go SSH","offers":9,"duration":118,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":337,"ts":1796119591015,"source":"203.0.113.13","stage":"http","client":"HTTP","offers":null,"duration":53,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":336,"ts":1796119319136,"source":"198.51.100.22","stage":"offer","client":"Paramiko","offers":8,"duration":153,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":335,"ts":1796119193991,"source":"198.51.100.15","stage":"offer","client":"libssh","offers":5,"duration":10,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":334,"ts":1796119014033,"source":"198.51.100.33","stage":"offer","client":"PuTTY","offers":14,"duration":75,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":333,"ts":1796118756702,"source":"192.0.2.30","stage":"bad_packet","client":"libssh","offers":null,"duration":73,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":332,"ts":1796118541304,"source":"192.0.2.12","stage":"offer","client":"OpenSSH","offers":14,"duration":98,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":331,"ts":1796118297283,"source":"198.51.100.15","stage":"offer","client":"Go SSH","offers":13,"duration":135,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":330,"ts":1796118215437,"source":"198.51.100.22","stage":"bad_id","client":"Unknown","offers":null,"duration":52,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":329,"ts":1796118179994,"source":"203.0.113.19","stage":"offer","client":"PuTTY","offers":13,"duration":14,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":328,"ts":1796118139003,"source":"203.0.113.10","stage":"offer","client":"libssh","offers":13,"duration":93,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":327,"ts":1796117947310,"source":"192.0.2.25","stage":"banner","client":"libssh","offers":null,"duration":137,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":326,"ts":1796117857817,"source":"198.51.100.11","stage":"http","client":"HTTP","offers":null,"duration":104,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":325,"ts":1796117763249,"source":"203.0.113.19","stage":"offer","client":"libssh","offers":6,"duration":140,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":324,"ts":1796117672855,"source":"192.0.2.32","stage":"closed","client":"Unknown","offers":null,"duration":72,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":323,"ts":1796117632275,"source":"192.0.2.12","stage":"banner","client":"Paramiko","offers":null,"duration":15,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":322,"ts":1796117598785,"source":"198.51.100.24","stage":"offer","client":"Go SSH","offers":12,"duration":14,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":321,"ts":1796116646343,"source":"198.51.100.11","stage":"http","client":"HTTP","offers":null,"duration":111,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":320,"ts":1796116578286,"source":"192.0.2.17","stage":"banner","client":"OpenSSH","offers":null,"duration":145,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":319,"ts":1796116470132,"source":"198.51.100.24","stage":"banner","client":"OpenSSH","offers":null,"duration":92,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":318,"ts":1796116437341,"source":"198.51.100.20","stage":"offer","client":"PuTTY","offers":8,"duration":156,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":317,"ts":1796116391788,"source":"192.0.2.30","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":316,"ts":1796116010534,"source":"192.0.2.12","stage":"bad_id","client":"Unknown","offers":null,"duration":108,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":315,"ts":1796115596895,"source":"203.0.113.13","stage":"offer","client":"Dropbear","offers":9,"duration":132,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":314,"ts":1796115534415,"source":"203.0.113.19","stage":"banner","client":"Paramiko","offers":null,"duration":157,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":313,"ts":1796115439974,"source":"192.0.2.30","stage":"banner","client":"PuTTY","offers":null,"duration":141,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":312,"ts":1796115232726,"source":"203.0.113.31","stage":"banner","client":"OpenSSH","offers":null,"duration":6,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":311,"ts":1796115018657,"source":"192.0.2.30","stage":"offer","client":"OpenSSH","offers":5,"duration":65,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":310,"ts":1796114661199,"source":"198.51.100.22","stage":"offer","client":"libssh","offers":10,"duration":142,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":309,"ts":1796114503645,"source":"192.0.2.34","stage":"offer","client":"PuTTY","offers":12,"duration":43,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":308,"ts":1796114417255,"source":"203.0.113.19","stage":"tls","client":"TLS","offers":null,"duration":25,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":307,"ts":1796113765049,"source":"192.0.2.30","stage":"http","client":"HTTP","offers":null,"duration":151,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":306,"ts":1796113543781,"source":"192.0.2.14","stage":"offer","client":"Dropbear","offers":8,"duration":6,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":305,"ts":1796113216250,"source":"203.0.113.23","stage":"offer","client":"libssh","offers":5,"duration":90,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":304,"ts":1796113211726,"source":"192.0.2.25","stage":"offer","client":"Go SSH","offers":5,"duration":170,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":303,"ts":1796113064820,"source":"198.51.100.22","stage":"offer","client":"libssh","offers":12,"duration":12,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":302,"ts":1796112436215,"source":"203.0.113.8","stage":"offer","client":"PuTTY","offers":13,"duration":81,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":301,"ts":1796112292097,"source":"203.0.113.19","stage":"banner","client":"PuTTY","offers":null,"duration":58,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":300,"ts":1796112103129,"source":"198.51.100.33","stage":"closed","client":"Unknown","offers":null,"duration":129,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":299,"ts":1796112036455,"source":"192.0.2.25","stage":"offer","client":"Go SSH","offers":14,"duration":101,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":298,"ts":1796111828532,"source":"192.0.2.30","stage":"offer","client":"Go SSH","offers":10,"duration":132,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":297,"ts":1796111735649,"source":"203.0.113.31","stage":"offer","client":"Go SSH","offers":6,"duration":57,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":296,"ts":1796111382278,"source":"192.0.2.34","stage":"offer","client":"Dropbear","offers":12,"duration":51,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":295,"ts":1796111282402,"source":"192.0.2.34","stage":"offer","client":"PuTTY","offers":7,"duration":158,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":294,"ts":1796111251587,"source":"198.51.100.33","stage":"offer","client":"OpenSSH","offers":9,"duration":97,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":293,"ts":1796111235918,"source":"198.51.100.18","stage":"banner","client":"OpenSSH","offers":null,"duration":37,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":292,"ts":1796111018112,"source":"198.51.100.33","stage":"offer","client":"libssh","offers":11,"duration":54,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":291,"ts":1796110976300,"source":"198.51.100.24","stage":"http","client":"HTTP","offers":null,"duration":18,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":290,"ts":1796110862095,"source":"198.51.100.28","stage":"banner","client":"Go SSH","offers":null,"duration":6,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":289,"ts":1796110814775,"source":"198.51.100.27","stage":"offer","client":"Go SSH","offers":14,"duration":117,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":288,"ts":1796110811194,"source":"203.0.113.8","stage":"offer","client":"libssh","offers":6,"duration":105,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":287,"ts":1796110596465,"source":"192.0.2.14","stage":"http","client":"HTTP","offers":null,"duration":104,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":286,"ts":1796110316586,"source":"198.51.100.15","stage":"banner","client":"PuTTY","offers":null,"duration":62,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":285,"ts":1796110061892,"source":"203.0.113.13","stage":"offer","client":"PuTTY","offers":9,"duration":24,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":284,"ts":1796110006968,"source":"192.0.2.12","stage":"offer","client":"Paramiko","offers":11,"duration":40,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":283,"ts":1796109879327,"source":"198.51.100.20","stage":"http","client":"HTTP","offers":null,"duration":43,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":282,"ts":1796109752180,"source":"198.51.100.18","stage":"offer","client":"OpenSSH","offers":13,"duration":110,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":281,"ts":1796109674541,"source":"198.51.100.33","stage":"closed","client":"Unknown","offers":null,"duration":129,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":280,"ts":1796109625298,"source":"198.51.100.15","stage":"bad_id","client":"Unknown","offers":null,"duration":127,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":279,"ts":1796109606756,"source":"198.51.100.27","stage":"offer","client":"Go SSH","offers":5,"duration":137,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":278,"ts":1796109602365,"source":"203.0.113.23","stage":"offer","client":"Go SSH","offers":11,"duration":93,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":277,"ts":1796109383691,"source":"192.0.2.34","stage":"offer","client":"OpenSSH","offers":7,"duration":8,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":276,"ts":1796109332457,"source":"198.51.100.35","stage":"offer","client":"Paramiko","offers":12,"duration":99,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":275,"ts":1796109157302,"source":"198.51.100.15","stage":"tls","client":"TLS","offers":null,"duration":122,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":274,"ts":1796108630902,"source":"198.51.100.11","stage":"offer","client":"Go SSH","offers":9,"duration":85,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":273,"ts":1796108333095,"source":"203.0.113.29","stage":"offer","client":"Go SSH","offers":9,"duration":153,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":272,"ts":1796108257470,"source":"198.51.100.22","stage":"tls","client":"TLS","offers":null,"duration":6,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":271,"ts":1796108185255,"source":"203.0.113.31","stage":"http","client":"HTTP","offers":null,"duration":138,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":270,"ts":1796108120234,"source":"203.0.113.8","stage":"bad_id","client":"Unknown","offers":null,"duration":99,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":269,"ts":1796107589780,"source":"198.51.100.24","stage":"banner","client":"Dropbear","offers":null,"duration":157,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":268,"ts":1796107537276,"source":"198.51.100.15","stage":"bad_id","client":"Unknown","offers":null,"duration":62,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":267,"ts":1796107461849,"source":"198.51.100.18","stage":"offer","client":"PuTTY","offers":11,"duration":57,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":266,"ts":1796107346384,"source":"203.0.113.8","stage":"banner","client":"OpenSSH","offers":null,"duration":137,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":265,"ts":1796107118747,"source":"192.0.2.12","stage":"banner","client":"Go SSH","offers":null,"duration":118,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":264,"ts":1796107062473,"source":"198.51.100.22","stage":"banner","client":"libssh","offers":null,"duration":72,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":263,"ts":1796106971806,"source":"198.51.100.15","stage":"offer","client":"libssh","offers":13,"duration":89,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":262,"ts":1796106767805,"source":"198.51.100.15","stage":"banner","client":"libssh","offers":null,"duration":149,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":261,"ts":1796106727581,"source":"192.0.2.34","stage":"bad_packet","client":"Go SSH","offers":null,"duration":75,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":260,"ts":1796106711515,"source":"192.0.2.26","stage":"offer","client":"PuTTY","offers":9,"duration":148,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":259,"ts":1796106711045,"source":"192.0.2.21","stage":"banner","client":"OpenSSH","offers":null,"duration":18,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":258,"ts":1796106394800,"source":"198.51.100.27","stage":"offer","client":"Paramiko","offers":13,"duration":127,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":257,"ts":1796106266904,"source":"192.0.2.9","stage":"offer","client":"Go SSH","offers":10,"duration":172,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":256,"ts":1796105367983,"source":"198.51.100.11","stage":"offer","client":"PuTTY","offers":6,"duration":100,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":255,"ts":1796105350894,"source":"192.0.2.25","stage":"offer","client":"Paramiko","offers":12,"duration":99,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":254,"ts":1796104882582,"source":"192.0.2.12","stage":"tls","client":"TLS","offers":null,"duration":173,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":253,"ts":1796104878811,"source":"192.0.2.34","stage":"banner","client":"Dropbear","offers":null,"duration":32,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":252,"ts":1796104531338,"source":"192.0.2.9","stage":"offer","client":"Paramiko","offers":8,"duration":60,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":251,"ts":1796104450774,"source":"198.51.100.28","stage":"offer","client":"Paramiko","offers":14,"duration":82,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":250,"ts":1796104381778,"source":"192.0.2.25","stage":"offer","client":"libssh","offers":11,"duration":58,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":249,"ts":1796104351357,"source":"192.0.2.32","stage":"offer","client":"Dropbear","offers":7,"duration":27,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":248,"ts":1796104349064,"source":"198.51.100.11","stage":"banner","client":"Paramiko","offers":null,"duration":124,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":247,"ts":1796104324630,"source":"198.51.100.27","stage":"tls","client":"TLS","offers":null,"duration":27,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":246,"ts":1796104294325,"source":"198.51.100.28","stage":"offer","client":"PuTTY","offers":11,"duration":79,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":245,"ts":1796104181019,"source":"192.0.2.9","stage":"offer","client":"Dropbear","offers":6,"duration":129,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":244,"ts":1796104135251,"source":"198.51.100.15","stage":"offer","client":"Dropbear","offers":10,"duration":42,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":243,"ts":1796103467535,"source":"198.51.100.15","stage":"tls","client":"TLS","offers":null,"duration":9,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":242,"ts":1796103379869,"source":"203.0.113.31","stage":"offer","client":"Go SSH","offers":6,"duration":18,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":241,"ts":1796102922246,"source":"192.0.2.26","stage":"banner","client":"Dropbear","offers":null,"duration":42,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":240,"ts":1796102920941,"source":"192.0.2.25","stage":"offer","client":"PuTTY","offers":10,"duration":54,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":239,"ts":1796102393605,"source":"192.0.2.34","stage":"offer","client":"libssh","offers":12,"duration":158,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":238,"ts":1796102335075,"source":"198.51.100.35","stage":"offer","client":"OpenSSH","offers":10,"duration":100,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":237,"ts":1796102292546,"source":"192.0.2.14","stage":"banner","client":"OpenSSH","offers":null,"duration":27,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":236,"ts":1796102224116,"source":"192.0.2.16","stage":"bad_id","client":"Unknown","offers":null,"duration":15,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":235,"ts":1796102086629,"source":"198.51.100.35","stage":"offer","client":"OpenSSH","offers":5,"duration":139,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":234,"ts":1796102010593,"source":"203.0.113.23","stage":"offer","client":"libssh","offers":11,"duration":142,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":233,"ts":1796101807955,"source":"192.0.2.32","stage":"offer","client":"PuTTY","offers":8,"duration":147,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":232,"ts":1796101581385,"source":"203.0.113.19","stage":"offer","client":"Paramiko","offers":12,"duration":150,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":231,"ts":1796101492852,"source":"198.51.100.20","stage":"offer","client":"Paramiko","offers":10,"duration":51,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":230,"ts":1796101081330,"source":"192.0.2.25","stage":"offer","client":"Paramiko","offers":14,"duration":126,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":229,"ts":1796101061569,"source":"198.51.100.28","stage":"banner","client":"Dropbear","offers":null,"duration":148,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":228,"ts":1796100996776,"source":"192.0.2.26","stage":"bad_id","client":"Unknown","offers":null,"duration":121,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":227,"ts":1796100973603,"source":"192.0.2.16","stage":"bad_packet","client":"Dropbear","offers":null,"duration":96,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":226,"ts":1796100581913,"source":"198.51.100.15","stage":"banner","client":"Go SSH","offers":null,"duration":94,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":225,"ts":1796100297470,"source":"198.51.100.15","stage":"offer","client":"OpenSSH","offers":11,"duration":116,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":224,"ts":1796099771844,"source":"203.0.113.19","stage":"bad_packet","client":"Dropbear","offers":null,"duration":35,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":223,"ts":1796098828724,"source":"192.0.2.32","stage":"bad_packet","client":"libssh","offers":null,"duration":160,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":222,"ts":1796098813471,"source":"192.0.2.16","stage":"http","client":"HTTP","offers":null,"duration":12,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":221,"ts":1796098738328,"source":"203.0.113.10","stage":"banner","client":"Dropbear","offers":null,"duration":100,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":220,"ts":1796098645434,"source":"192.0.2.30","stage":"http","client":"HTTP","offers":null,"duration":92,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":219,"ts":1796098622566,"source":"192.0.2.21","stage":"http","client":"HTTP","offers":null,"duration":79,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":218,"ts":1796098525335,"source":"192.0.2.25","stage":"http","client":"HTTP","offers":null,"duration":40,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":217,"ts":1796098436703,"source":"192.0.2.16","stage":"offer","client":"libssh","offers":6,"duration":15,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":216,"ts":1796098127147,"source":"203.0.113.8","stage":"closed","client":"Unknown","offers":null,"duration":106,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":215,"ts":1796098032487,"source":"192.0.2.9","stage":"banner","client":"Go SSH","offers":null,"duration":165,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":214,"ts":1796097898803,"source":"198.51.100.18","stage":"offer","client":"OpenSSH","offers":14,"duration":83,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":213,"ts":1796097601426,"source":"198.51.100.33","stage":"offer","client":"OpenSSH","offers":13,"duration":171,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":212,"ts":1796097187315,"source":"198.51.100.15","stage":"offer","client":"OpenSSH","offers":11,"duration":68,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":211,"ts":1796097044831,"source":"198.51.100.20","stage":"http","client":"HTTP","offers":null,"duration":98,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":210,"ts":1796096760706,"source":"192.0.2.9","stage":"offer","client":"Go SSH","offers":9,"duration":84,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":209,"ts":1796096735302,"source":"198.51.100.28","stage":"tls","client":"TLS","offers":null,"duration":97,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":208,"ts":1796096710999,"source":"192.0.2.21","stage":"offer","client":"OpenSSH","offers":9,"duration":133,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":207,"ts":1796096643697,"source":"192.0.2.25","stage":"offer","client":"Paramiko","offers":12,"duration":8,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":206,"ts":1796096457993,"source":"198.51.100.24","stage":"http","client":"HTTP","offers":null,"duration":23,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":205,"ts":1796096143414,"source":"198.51.100.24","stage":"offer","client":"Go SSH","offers":5,"duration":137,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":204,"ts":1796095953532,"source":"192.0.2.30","stage":"tls","client":"TLS","offers":null,"duration":40,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":203,"ts":1796095915534,"source":"203.0.113.23","stage":"offer","client":"Go SSH","offers":11,"duration":18,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":202,"ts":1796095032807,"source":"198.51.100.15","stage":"offer","client":"Dropbear","offers":12,"duration":110,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":201,"ts":1796094902249,"source":"192.0.2.30","stage":"bad_id","client":"Unknown","offers":null,"duration":110,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":200,"ts":1796094739554,"source":"192.0.2.32","stage":"offer","client":"libssh","offers":9,"duration":148,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":199,"ts":1796094722702,"source":"198.51.100.28","stage":"offer","client":"libssh","offers":7,"duration":62,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":198,"ts":1796094353388,"source":"192.0.2.26","stage":"http","client":"HTTP","offers":null,"duration":146,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":197,"ts":1796094310507,"source":"198.51.100.24","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":196,"ts":1796094264787,"source":"203.0.113.13","stage":"offer","client":"Go SSH","offers":10,"duration":156,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":195,"ts":1796093927805,"source":"203.0.113.29","stage":"offer","client":"Go SSH","offers":11,"duration":12,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":194,"ts":1796093882840,"source":"198.51.100.28","stage":"offer","client":"libssh","offers":12,"duration":22,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":193,"ts":1796093755703,"source":"198.51.100.18","stage":"offer","client":"Paramiko","offers":10,"duration":105,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":192,"ts":1796093568091,"source":"203.0.113.31","stage":"offer","client":"Dropbear","offers":14,"duration":70,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":191,"ts":1796093316020,"source":"203.0.113.19","stage":"banner","client":"PuTTY","offers":null,"duration":156,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":190,"ts":1796093244127,"source":"192.0.2.26","stage":"http","client":"HTTP","offers":null,"duration":20,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":189,"ts":1796093068873,"source":"192.0.2.17","stage":"offer","client":"Dropbear","offers":7,"duration":79,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":188,"ts":1796092945643,"source":"203.0.113.29","stage":"http","client":"HTTP","offers":null,"duration":142,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":187,"ts":1796092591733,"source":"203.0.113.29","stage":"offer","client":"PuTTY","offers":12,"duration":21,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":186,"ts":1796092586396,"source":"203.0.113.31","stage":"http","client":"HTTP","offers":null,"duration":57,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":185,"ts":1796092456870,"source":"192.0.2.21","stage":"banner","client":"PuTTY","offers":null,"duration":130,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":184,"ts":1796092093632,"source":"192.0.2.9","stage":"offer","client":"Go SSH","offers":12,"duration":66,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":183,"ts":1796092079349,"source":"203.0.113.8","stage":"offer","client":"OpenSSH","offers":13,"duration":107,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":182,"ts":1796091967516,"source":"198.51.100.28","stage":"offer","client":"PuTTY","offers":7,"duration":63,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":181,"ts":1796091857056,"source":"198.51.100.35","stage":"http","client":"HTTP","offers":null,"duration":100,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":180,"ts":1796091642019,"source":"198.51.100.35","stage":"banner","client":"libssh","offers":null,"duration":95,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":179,"ts":1796091581845,"source":"198.51.100.28","stage":"banner","client":"OpenSSH","offers":null,"duration":68,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":178,"ts":1796091482202,"source":"198.51.100.35","stage":"offer","client":"Dropbear","offers":13,"duration":101,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":177,"ts":1796091143336,"source":"198.51.100.33","stage":"offer","client":"Paramiko","offers":5,"duration":160,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":176,"ts":1796091123153,"source":"192.0.2.16","stage":"offer","client":"Go SSH","offers":10,"duration":147,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":175,"ts":1796090344684,"source":"198.51.100.22","stage":"offer","client":"PuTTY","offers":6,"duration":118,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":174,"ts":1796090267645,"source":"192.0.2.32","stage":"closed","client":"Unknown","offers":null,"duration":77,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":173,"ts":1796089867764,"source":"203.0.113.10","stage":"http","client":"HTTP","offers":null,"duration":8,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":172,"ts":1796089712670,"source":"198.51.100.15","stage":"offer","client":"PuTTY","offers":8,"duration":118,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":171,"ts":1796089571186,"source":"198.51.100.24","stage":"offer","client":"PuTTY","offers":8,"duration":85,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":170,"ts":1796089519234,"source":"203.0.113.31","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":169,"ts":1796089473011,"source":"203.0.113.13","stage":"offer","client":"Dropbear","offers":7,"duration":47,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":168,"ts":1796089425484,"source":"192.0.2.34","stage":"offer","client":"OpenSSH","offers":6,"duration":147,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":167,"ts":1796089362397,"source":"192.0.2.16","stage":"offer","client":"libssh","offers":9,"duration":127,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":166,"ts":1796089351223,"source":"203.0.113.31","stage":"http","client":"HTTP","offers":null,"duration":91,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":165,"ts":1796089322183,"source":"203.0.113.31","stage":"offer","client":"Go SSH","offers":5,"duration":21,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":164,"ts":1796088730385,"source":"192.0.2.34","stage":"offer","client":"libssh","offers":13,"duration":104,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":163,"ts":1796088674819,"source":"192.0.2.17","stage":"http","client":"HTTP","offers":null,"duration":80,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":162,"ts":1796088522971,"source":"192.0.2.17","stage":"bad_packet","client":"PuTTY","offers":null,"duration":26,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":161,"ts":1796088426145,"source":"203.0.113.31","stage":"offer","client":"Go SSH","offers":12,"duration":106,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":160,"ts":1796088190701,"source":"192.0.2.32","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":159,"ts":1796088007111,"source":"198.51.100.11","stage":"http","client":"HTTP","offers":null,"duration":94,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":158,"ts":1796087986556,"source":"192.0.2.9","stage":"offer","client":"Dropbear","offers":11,"duration":116,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":157,"ts":1796087790058,"source":"198.51.100.28","stage":"offer","client":"PuTTY","offers":11,"duration":102,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":156,"ts":1796087664393,"source":"198.51.100.20","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":155,"ts":1796087480975,"source":"198.51.100.18","stage":"offer","client":"Paramiko","offers":12,"duration":52,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":154,"ts":1796087456316,"source":"192.0.2.12","stage":"offer","client":"PuTTY","offers":5,"duration":82,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":153,"ts":1796087024027,"source":"198.51.100.22","stage":"tls","client":"TLS","offers":null,"duration":135,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":152,"ts":1796086778699,"source":"192.0.2.32","stage":"offer","client":"libssh","offers":5,"duration":149,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":151,"ts":1796086597855,"source":"203.0.113.31","stage":"offer","client":"OpenSSH","offers":5,"duration":55,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":150,"ts":1796086590651,"source":"192.0.2.21","stage":"offer","client":"OpenSSH","offers":13,"duration":32,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":149,"ts":1796086574974,"source":"192.0.2.32","stage":"offer","client":"libssh","offers":13,"duration":174,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":148,"ts":1796086366189,"source":"192.0.2.25","stage":"banner","client":"OpenSSH","offers":null,"duration":17,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":147,"ts":1796086060145,"source":"198.51.100.11","stage":"offer","client":"Dropbear","offers":8,"duration":171,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":146,"ts":1796086011304,"source":"192.0.2.32","stage":"http","client":"HTTP","offers":null,"duration":131,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":145,"ts":1796085885294,"source":"192.0.2.16","stage":"tls","client":"TLS","offers":null,"duration":133,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":144,"ts":1796085547759,"source":"198.51.100.22","stage":"http","client":"HTTP","offers":null,"duration":64,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":143,"ts":1796085353035,"source":"203.0.113.31","stage":"offer","client":"libssh","offers":6,"duration":153,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":142,"ts":1796085318459,"source":"192.0.2.14","stage":"offer","client":"libssh","offers":11,"duration":17,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":141,"ts":1796085306063,"source":"192.0.2.12","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":140,"ts":1796085226290,"source":"192.0.2.25","stage":"offer","client":"PuTTY","offers":13,"duration":61,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":139,"ts":1796084697824,"source":"198.51.100.20","stage":"offer","client":"Go SSH","offers":14,"duration":103,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":138,"ts":1796084505791,"source":"203.0.113.29","stage":"offer","client":"PuTTY","offers":7,"duration":170,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":137,"ts":1796083946786,"source":"203.0.113.19","stage":"offer","client":"OpenSSH","offers":10,"duration":72,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":136,"ts":1796083661783,"source":"203.0.113.31","stage":"offer","client":"Go SSH","offers":5,"duration":61,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":135,"ts":1796083631433,"source":"192.0.2.14","stage":"offer","client":"libssh","offers":13,"duration":102,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":134,"ts":1796083445916,"source":"198.51.100.11","stage":"offer","client":"Go SSH","offers":13,"duration":23,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":133,"ts":1796083392970,"source":"192.0.2.25","stage":"banner","client":"PuTTY","offers":null,"duration":71,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":132,"ts":1796083370170,"source":"192.0.2.32","stage":"banner","client":"libssh","offers":null,"duration":3,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":131,"ts":1796083132839,"source":"203.0.113.10","stage":"banner","client":"PuTTY","offers":null,"duration":11,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":130,"ts":1796082704744,"source":"198.51.100.33","stage":"http","client":"HTTP","offers":null,"duration":157,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":129,"ts":1796082625596,"source":"192.0.2.17","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":128,"ts":1796082508373,"source":"198.51.100.27","stage":"offer","client":"Dropbear","offers":9,"duration":37,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":127,"ts":1796082286373,"source":"203.0.113.8","stage":"bad_id","client":"Unknown","offers":null,"duration":150,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":126,"ts":1796082126744,"source":"192.0.2.30","stage":"http","client":"HTTP","offers":null,"duration":52,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":125,"ts":1796081938752,"source":"203.0.113.23","stage":"http","client":"HTTP","offers":null,"duration":156,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":124,"ts":1796081930728,"source":"198.51.100.24","stage":"offer","client":"Dropbear","offers":5,"duration":30,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":123,"ts":1796081448946,"source":"192.0.2.30","stage":"banner","client":"Dropbear","offers":null,"duration":172,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":122,"ts":1796081181580,"source":"198.51.100.24","stage":"offer","client":"Paramiko","offers":8,"duration":132,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":121,"ts":1796081102809,"source":"198.51.100.20","stage":"http","client":"HTTP","offers":null,"duration":111,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":120,"ts":1796081102652,"source":"198.51.100.22","stage":"banner","client":"Paramiko","offers":null,"duration":29,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":119,"ts":1796080953821,"source":"192.0.2.17","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":118,"ts":1796080880263,"source":"198.51.100.28","stage":"bad_packet","client":"Go SSH","offers":null,"duration":85,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":117,"ts":1796080307060,"source":"198.51.100.27","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":116,"ts":1796080215248,"source":"192.0.2.21","stage":"offer","client":"Go SSH","offers":11,"duration":122,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":115,"ts":1796080192448,"source":"198.51.100.28","stage":"offer","client":"Paramiko","offers":10,"duration":159,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":114,"ts":1796080125332,"source":"198.51.100.11","stage":"offer","client":"PuTTY","offers":8,"duration":144,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":113,"ts":1796079485301,"source":"192.0.2.32","stage":"banner","client":"libssh","offers":null,"duration":101,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":112,"ts":1796079412586,"source":"192.0.2.32","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":111,"ts":1796079047407,"source":"192.0.2.21","stage":"offer","client":"libssh","offers":13,"duration":111,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":110,"ts":1796079018899,"source":"192.0.2.17","stage":"offer","client":"PuTTY","offers":6,"duration":50,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":109,"ts":1796079008113,"source":"198.51.100.27","stage":"closed","client":"Unknown","offers":null,"duration":34,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":108,"ts":1796078734034,"source":"203.0.113.10","stage":"banner","client":"PuTTY","offers":null,"duration":157,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":107,"ts":1796078692999,"source":"192.0.2.17","stage":"banner","client":"OpenSSH","offers":null,"duration":60,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":106,"ts":1796078644229,"source":"198.51.100.22","stage":"bad_packet","client":"Paramiko","offers":null,"duration":94,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":105,"ts":1796078564413,"source":"192.0.2.25","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":104,"ts":1796078533597,"source":"203.0.113.19","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":103,"ts":1796078437484,"source":"198.51.100.20","stage":"offer","client":"OpenSSH","offers":9,"duration":6,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":102,"ts":1796078178407,"source":"203.0.113.31","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":101,"ts":1796078130758,"source":"203.0.113.13","stage":"offer","client":"libssh","offers":5,"duration":74,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":100,"ts":1796078068196,"source":"203.0.113.19","stage":"offer","client":"Dropbear","offers":10,"duration":10,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":99,"ts":1796078045808,"source":"192.0.2.25","stage":"offer","client":"Paramiko","offers":13,"duration":148,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":98,"ts":1796078043419,"source":"203.0.113.31","stage":"offer","client":"Dropbear","offers":9,"duration":35,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":97,"ts":1796078018482,"source":"198.51.100.28","stage":"offer","client":"Dropbear","offers":12,"duration":48,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":96,"ts":1796077940559,"source":"203.0.113.13","stage":"banner","client":"OpenSSH","offers":null,"duration":75,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":95,"ts":1796077925791,"source":"198.51.100.33","stage":"bad_id","client":"Unknown","offers":null,"duration":113,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":94,"ts":1796077231190,"source":"198.51.100.18","stage":"banner","client":"PuTTY","offers":null,"duration":168,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":93,"ts":1796077164070,"source":"198.51.100.20","stage":"bad_id","client":"Unknown","offers":null,"duration":100,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":92,"ts":1796077156026,"source":"192.0.2.34","stage":"offer","client":"libssh","offers":11,"duration":18,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":91,"ts":1796077094070,"source":"198.51.100.11","stage":"banner","client":"Paramiko","offers":null,"duration":110,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":90,"ts":1796076922509,"source":"192.0.2.25","stage":"offer","client":"Paramiko","offers":13,"duration":103,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":89,"ts":1796076860849,"source":"203.0.113.13","stage":"offer","client":"PuTTY","offers":14,"duration":144,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":88,"ts":1796076758887,"source":"192.0.2.21","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":87,"ts":1796076683723,"source":"192.0.2.21","stage":"offer","client":"PuTTY","offers":11,"duration":133,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":86,"ts":1796076559283,"source":"203.0.113.10","stage":"offer","client":"Go SSH","offers":13,"duration":156,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":85,"ts":1796076454798,"source":"198.51.100.27","stage":"banner","client":"Go SSH","offers":null,"duration":108,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":84,"ts":1796076132550,"source":"192.0.2.12","stage":"tls","client":"TLS","offers":null,"duration":17,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":83,"ts":1796076001595,"source":"192.0.2.34","stage":"tls","client":"TLS","offers":null,"duration":158,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":82,"ts":1796075932807,"source":"198.51.100.20","stage":"tls","client":"TLS","offers":null,"duration":11,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":81,"ts":1796075895034,"source":"198.51.100.27","stage":"offer","client":"libssh","offers":14,"duration":23,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":80,"ts":1796075828918,"source":"192.0.2.16","stage":"offer","client":"Paramiko","offers":5,"duration":153,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":79,"ts":1796075742535,"source":"203.0.113.10","stage":"banner","client":"PuTTY","offers":null,"duration":146,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":78,"ts":1796075742028,"source":"198.51.100.27","stage":"offer","client":"PuTTY","offers":5,"duration":77,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":77,"ts":1796075638003,"source":"192.0.2.26","stage":"banner","client":"OpenSSH","offers":null,"duration":66,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":76,"ts":1796075534258,"source":"198.51.100.11","stage":"tls","client":"TLS","offers":null,"duration":103,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":75,"ts":1796075151871,"source":"198.51.100.15","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":74,"ts":1796075081234,"source":"192.0.2.17","stage":"tls","client":"TLS","offers":null,"duration":29,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":73,"ts":1796074793220,"source":"192.0.2.34","stage":"offer","client":"Go SSH","offers":5,"duration":50,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":72,"ts":1796074792941,"source":"203.0.113.13","stage":"bad_packet","client":"libssh","offers":null,"duration":159,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":71,"ts":1796074685370,"source":"198.51.100.18","stage":"http","client":"HTTP","offers":null,"duration":60,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":70,"ts":1796074551882,"source":"192.0.2.16","stage":"closed","client":"Unknown","offers":null,"duration":165,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":69,"ts":1796074016948,"source":"192.0.2.14","stage":"banner","client":"libssh","offers":null,"duration":20,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":68,"ts":1796073795869,"source":"192.0.2.21","stage":"offer","client":"PuTTY","offers":14,"duration":161,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":67,"ts":1796073750676,"source":"198.51.100.24","stage":"banner","client":"libssh","offers":null,"duration":137,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":66,"ts":1796073478562,"source":"192.0.2.21","stage":"offer","client":"libssh","offers":5,"duration":57,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":65,"ts":1796073069081,"source":"203.0.113.13","stage":"http","client":"HTTP","offers":null,"duration":129,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":64,"ts":1796072773791,"source":"192.0.2.25","stage":"tls","client":"TLS","offers":null,"duration":90,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":63,"ts":1796072599212,"source":"192.0.2.30","stage":"offer","client":"Paramiko","offers":5,"duration":153,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":62,"ts":1796072552175,"source":"192.0.2.16","stage":"bad_packet","client":"Go SSH","offers":null,"duration":139,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":61,"ts":1796072507655,"source":"192.0.2.17","stage":"closed","client":"Unknown","offers":null,"duration":131,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":60,"ts":1796072269910,"source":"203.0.113.13","stage":"bad_id","client":"Unknown","offers":null,"duration":78,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":59,"ts":1796071815978,"source":"192.0.2.26","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":58,"ts":1796071799799,"source":"203.0.113.23","stage":"offer","client":"PuTTY","offers":6,"duration":91,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":57,"ts":1796071780593,"source":"192.0.2.16","stage":"bad_packet","client":"OpenSSH","offers":null,"duration":146,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":56,"ts":1796071410067,"source":"192.0.2.16","stage":"offer","client":"Paramiko","offers":13,"duration":44,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":55,"ts":1796070640048,"source":"198.51.100.24","stage":"banner","client":"PuTTY","offers":null,"duration":62,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":54,"ts":1796070201619,"source":"198.51.100.15","stage":"offer","client":"Paramiko","offers":9,"duration":30,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":53,"ts":1796070037341,"source":"192.0.2.34","stage":"offer","client":"Paramiko","offers":9,"duration":57,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":52,"ts":1796069939566,"source":"198.51.100.20","stage":"closed","client":"Unknown","offers":null,"duration":156,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":51,"ts":1796069859442,"source":"192.0.2.25","stage":"offer","client":"PuTTY","offers":12,"duration":115,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":50,"ts":1796069730544,"source":"203.0.113.10","stage":"banner","client":"OpenSSH","offers":null,"duration":123,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":49,"ts":1796069533318,"source":"198.51.100.15","stage":"offer","client":"Go SSH","offers":9,"duration":162,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":48,"ts":1796069391718,"source":"203.0.113.19","stage":"tls","client":"TLS","offers":null,"duration":19,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":47,"ts":1796069373232,"source":"203.0.113.19","stage":"offer","client":"OpenSSH","offers":13,"duration":103,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":46,"ts":1796069247006,"source":"192.0.2.26","stage":"offer","client":"Go SSH","offers":5,"duration":107,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":45,"ts":1796069132706,"source":"198.51.100.11","stage":"banner","client":"Dropbear","offers":null,"duration":90,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":44,"ts":1796068342171,"source":"203.0.113.19","stage":"offer","client":"Dropbear","offers":7,"duration":142,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":43,"ts":1796068274231,"source":"192.0.2.14","stage":"offer","client":"OpenSSH","offers":6,"duration":157,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":42,"ts":1796067836338,"source":"198.51.100.20","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":41,"ts":1796067306442,"source":"192.0.2.34","stage":"offer","client":"OpenSSH","offers":8,"duration":148,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":40,"ts":1796067207960,"source":"192.0.2.17","stage":"offer","client":"Dropbear","offers":14,"duration":87,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":39,"ts":1796066843978,"source":"198.51.100.20","stage":"offer","client":"Go SSH","offers":8,"duration":5,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":38,"ts":1796066795679,"source":"203.0.113.19","stage":"offer","client":"libssh","offers":8,"duration":88,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":37,"ts":1796066692856,"source":"192.0.2.21","stage":"tls","client":"TLS","offers":null,"duration":95,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":36,"ts":1796066688280,"source":"203.0.113.10","stage":"banner","client":"Go SSH","offers":null,"duration":64,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":35,"ts":1796066511337,"source":"198.51.100.24","stage":"closed","client":"Unknown","offers":null,"duration":87,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":34,"ts":1796066491690,"source":"192.0.2.30","stage":"offer","client":"Dropbear","offers":11,"duration":54,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":33,"ts":1796065936956,"source":"198.51.100.11","stage":"offer","client":"Go SSH","offers":6,"duration":45,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":32,"ts":1796065885867,"source":"192.0.2.34","stage":"http","client":"HTTP","offers":null,"duration":91,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":31,"ts":1796065809774,"source":"203.0.113.29","stage":"bad_packet","client":"libssh","offers":null,"duration":72,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":30,"ts":1796065735377,"source":"198.51.100.18","stage":"offer","client":"libssh","offers":7,"duration":82,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":29,"ts":1796065695732,"source":"192.0.2.14","stage":"http","client":"HTTP","offers":null,"duration":27,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":28,"ts":1796065564110,"source":"203.0.113.31","stage":"offer","client":"libssh","offers":9,"duration":72,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":27,"ts":1796065430380,"source":"203.0.113.23","stage":"banner","client":"PuTTY","offers":null,"duration":106,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":26,"ts":1796065033599,"source":"192.0.2.12","stage":"tls","client":"TLS","offers":null,"duration":74,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":25,"ts":1796065033259,"source":"198.51.100.28","stage":"banner","client":"Paramiko","offers":null,"duration":130,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":24,"ts":1796065017191,"source":"192.0.2.16","stage":"tls","client":"TLS","offers":null,"duration":90,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":23,"ts":1796064872383,"source":"192.0.2.34","stage":"offer","client":"OpenSSH","offers":6,"duration":141,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":22,"ts":1796064754998,"source":"198.51.100.35","stage":"offer","client":"Paramiko","offers":6,"duration":83,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":21,"ts":1796064750072,"source":"192.0.2.12","stage":"offer","client":"Paramiko","offers":8,"duration":172,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":20,"ts":1796064205985,"source":"192.0.2.12","stage":"offer","client":"Paramiko","offers":7,"duration":16,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":19,"ts":1796063892112,"source":"192.0.2.14","stage":"offer","client":"OpenSSH","offers":7,"duration":34,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":18,"ts":1796063734799,"source":"203.0.113.8","stage":"offer","client":"OpenSSH","offers":6,"duration":120,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":17,"ts":1796063587845,"source":"198.51.100.22","stage":"offer","client":"OpenSSH","offers":13,"duration":82,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":16,"ts":1796063450223,"source":"203.0.113.13","stage":"offer","client":"Dropbear","offers":7,"duration":99,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":15,"ts":1796063237463,"source":"203.0.113.31","stage":"banner","client":"OpenSSH","offers":null,"duration":114,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":14,"ts":1796063210067,"source":"192.0.2.17","stage":"banner","client":"Paramiko","offers":null,"duration":62,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":13,"ts":1796063079367,"source":"198.51.100.33","stage":"offer","client":"OpenSSH","offers":9,"duration":127,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":12,"ts":1796062707839,"source":"192.0.2.17","stage":"offer","client":"Go SSH","offers":5,"duration":6,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":11,"ts":1796062608689,"source":"203.0.113.31","stage":"bad_packet","client":"Paramiko","offers":null,"duration":95,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":10,"ts":1796062463189,"source":"198.51.100.11","stage":"offer","client":"libssh","offers":8,"duration":103,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":9,"ts":1796062372330,"source":"192.0.2.32","stage":"banner","client":"OpenSSH","offers":null,"duration":133,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":8,"ts":1796062070356,"source":"198.51.100.27","stage":"offer","client":"libssh","offers":11,"duration":40,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":7,"ts":1796062030212,"source":"198.51.100.20","stage":"banner","client":"Go SSH","offers":null,"duration":22,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":6,"ts":1796062010427,"source":"203.0.113.23","stage":"offer","client":"Dropbear","offers":14,"duration":151,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":5,"ts":1796061957008,"source":"198.51.100.35","stage":"http","client":"HTTP","offers":null,"duration":34,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":4,"ts":1796061876365,"source":"198.51.100.15","stage":"offer","client":"OpenSSH","offers":10,"duration":124,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":3,"ts":1796061751665,"source":"198.51.100.15","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":2,"ts":1796061673420,"source":"192.0.2.9","stage":"offer","client":"Paramiko","offers":5,"duration":122,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":1,"ts":1796061624137,"source":"198.51.100.15","stage":"idle","client":"Unknown","offers":null,"duration":3000,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0}],"burst":[{"id":704,"ts":1796148001000,"source":"192.0.2.117","stage":"http","client":"HTTP","offers":null,"duration":11,"recent":1,"alert":0,"reviewed":0,"note":"","revision":0},{"id":705,"ts":1796148002000,"source":"192.0.2.117","stage":"tls","client":"TLS","offers":null,"duration":12,"recent":2,"alert":0,"reviewed":0,"note":"","revision":0},{"id":706,"ts":1796148003000,"source":"192.0.2.117","stage":"offer","client":"OpenSSH","offers":9,"duration":13,"recent":3,"alert":4,"reviewed":0,"note":"","revision":0},{"id":707,"ts":1796148004000,"source":"192.0.2.117","stage":"bad_id","client":"Unknown","offers":null,"duration":14,"recent":4,"alert":0,"reviewed":0,"note":"","revision":0},{"id":708,"ts":1796148005000,"source":"192.0.2.117","stage":"bad_packet","client":"OpenSSH","offers":null,"duration":15,"recent":5,"alert":1,"reviewed":0,"note":"","revision":0},{"id":709,"ts":1796148006000,"source":"192.0.2.117","stage":"bad_id","client":"Unknown","offers":null,"duration":16,"recent":6,"alert":2,"reviewed":0,"note":"","revision":0}]};
+"use strict";
+const $ = id => document.getElementById(id);
+const live = BOOT.mode === "live";
+const offline = BOOT.mode === "offline";
+const groups = {
+  ssh: ["SSH", "#55dfc2"], other: ["Other", "#6ba9ff"],
+  invalid: ["Malformed", "#b197ff"], quiet: ["No data", "#59708b"]
+};
+const stages = {
+  banner: ["ssh", "SSH greeting", "The client sent an SSH identification line. No complete proposal was observed."],
+  offer: ["ssh", "SSH proposal", "The client sent a greeting and a structurally valid initial key-exchange proposal. Perch stopped before negotiation."],
+  http: ["other", "HTTP prefix", "The opening bytes resembled an HTTP request. No request text was saved."],
+  tls: ["other", "TLS prefix", "The opening bytes resembled a TLS handshake."],
+  other: ["other", "Other traffic", "The first bytes did not match a recognized protocol."],
+  bad_id: ["invalid", "Invalid greeting", "The first line was too long or had an unsupported SSH identification format."],
+  bad_packet: ["invalid", "Invalid packet", "The first packet after an SSH greeting did not fit the expected proposal format."],
+  idle: ["quiet", "Timed out", "The client sent no data before the timeout."],
+  closed: ["quiet", "Closed early", "The connection closed before a usable greeting was read."]
+};
+const info = r => Object.hasOwn(stages, r.stage) ? stages[r.stage] : stages.other;
+const group = r => info(r)[0];
+const greeting = r => group(r) === "ssh" || r.stage === "bad_packet";
+const clock = ts => new Date(ts).toISOString().slice(11, 19);
+const stamp = ts => new Date(ts).toISOString().slice(0, 19).replace("T", " ") + " UTC";
+const fmt = n => n.toLocaleString("en-US");
+const icon = id => '<svg class="ic" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
+let now = BOOT.now || Date.now(), rows = BOOT.rows || [], visible = [], filtered = [];
+let page = 0, alertsOnly = false, last = -1, loading = false, running = false;
+let toastTimer, points, online = false;
+const perPage = 8;
+
+function toast(text) {
+  clearTimeout(toastTimer);
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  toastTimer = setTimeout(() => $("toast").hidden = true, 3300);
+}
+function showDialog(title) {
+  $("modalTitle").textContent = title;
+  $("detail").showModal();
+}
+function details(r) {
+  if (r.alert) return investigate(r);
+  const body = $("modalBody");
+  body.replaceChildren();
+  const note = document.createElement("p");
+  note.textContent = info(r)[2];
+  body.append(note);
+  const list = document.createElement("dl");
+  for (const [label, value] of [
+    ["Recorded", stamp(r.ts)], ["Source IP", r.source], ["Client family", r.client],
+    ["Observation", info(r)[1]], ["KEX list entries", r.offers ?? "—"],
+    ["Duration", r.duration + " ms"], ["Hits in 60s", r.recent],
+    ["Rules", "No new alert"], ["Data", live ? "Local sensor" : "Simulated"]
+  ]) {
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = label; dd.textContent = value; list.append(dt, dd);
+  }
+  body.append(list);
+  const message = document.createElement("p");
+  message.textContent = "No new rule fired on this event. A previous alert for the same pattern can silence repeats for 60 seconds.";
+  const button = document.createElement("button");
+  button.className = "primary"; button.textContent = "Show this IP";
+  button.onclick = () => {
+    $("query").value = r.source; $("type").value = "all"; alertsOnly = false;
+    $("detail").close(); filter();
+  };
+  body.append(message, button);
+  showDialog("Connection #" + r.id);
+}
+
+function spark(el, values, id) {
+  const high = Math.max(1, ...values);
+  const path = values.map((v, i) => (i ? "L" : "M") + (i * 108 / (values.length - 1)) + " " + (29 - 25 * v / high)).join("");
+  el.setAttribute("viewBox", "0 0 108 34");
+  el.setAttribute("preserveAspectRatio", "none");
+  el.innerHTML = '<defs><linearGradient id="s' + id + '" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".23"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="' + path + 'L108 34H0Z" fill="url(#s' + id + ')"/><path d="' + path + '" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/>';
+}
+function drawPlot() {
+  if (!points) return;
+  const {values, start, step} = points;
+  const w = $("plot").clientWidth, h = $("plot").clientHeight;
+  const max = Math.max(4, Math.ceil(Math.max(...values) / 4) * 4);
+  const left = 30, width = w - left - 14, bottom = h - 28;
+  const x = i => left + (i + .5) * width / values.length;
+  const y = v => bottom - (bottom - 10) * v / max;
+  const area = $("area");
+  area.setAttribute("viewBox", [0, 0, w, h].join(" "));
+  area.setAttribute("aria-label", "Connections per interval. Peak " + Math.max(...values) + ", total " + visible.length);
+  let svg = '<defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#44d8b3" stop-opacity=".31"/><stop offset="1" stop-color="#44d8b3" stop-opacity=".015"/></linearGradient></defs>';
+  for (let i = 0; i <= 4; i++) {
+    const value = i * max / 4, row = y(value);
+    svg += '<path d="M' + left + ' ' + row + 'h' + width + '" stroke="#28374a" stroke-dasharray="3 4"/><text x="21" text-anchor="end" y="' + (row + 4) + '">' + value + '</text>';
+  }
+  const labels = w < 480 ? 3 : 6;
+  for (let i = 0; i <= labels; i++) {
+    const t = start + step * values.length * i / labels;
+    const anchor = i === labels ? "end" : "middle";
+    svg += '<text x="' + (left + width * i / labels) + '" y="' + (h - 5) + '" text-anchor="' + anchor + '">' + clock(t).slice(0,5) + '</text>';
+  }
+  let path = "M" + left + " " + y(values[0]);
+  values.forEach((v, i) => path += "L" + x(i) + " " + y(v));
+  path += "H" + (left + width);
+  svg += '<path d="' + path + "V" + bottom + "H" + left + 'Z" fill="url(#shade)"/>' +
+    '<path d="' + path + '" fill="none" stroke="#55dfc2" stroke-width="2.3" stroke-linejoin="round"/>' +
+    '<circle cx="' + (left + width) + '" cy="' + y(values.at(-1)) + '" r="4" fill="#55dfc2" stroke="#101a27" stroke-width="1.5"/>';
+  points.alarms.forEach((n,i) => {
+    if (n) svg += '<circle cx="' + x(i) + '" cy="' + y(values[i]) + '" r="4.3" stroke="#101a27" stroke-width="1.8" fill="#ffb665"/>';
+  });
+  if (!visible.length) svg += '<text x="50%" y="46%" text-anchor="middle">No connections in this time range</text>';
+  area.innerHTML = svg;
+  area.onpointermove = e => {
+    const offset = e.clientX - area.getBoundingClientRect().left;
+    const i = Math.min(values.length - 1, Math.max(0, Math.floor((offset - left) / width * values.length)));
+    const tip = $("tip");
+    tip.textContent = clock(start + i * step) + " UTC · " + values[i] + " hits · " + points.alarms[i] + " open";
+    tip.hidden = false;
+    tip.style.left = Math.max(0, Math.min(w - tip.offsetWidth, offset - 95)) + "px";
+  };
+  area.onpointerleave = () => $("tip").hidden = true;
+}
+function donut() {
+  let offset = 0, svg = '<circle cx="66" cy="66" r="55" fill="none" stroke="#223044" stroke-width="15"/>';
+  $("legend").replaceChildren();
+  for (const [key, [label, color]] of Object.entries(groups)) {
+    const count = visible.filter(r => group(r) === key).length;
+    const share = count * 100 / (visible.length || 1);
+    if (key === "ssh") $("share").textContent = Math.round(share) + "%";
+    if (count) {
+      const length = share === 100 ? share : Math.max(share * .5, share - .75);
+      svg += '<circle cx="66" cy="66" r="55" fill="none" pathLength="100" stroke="' + color + '" stroke-width="15" stroke-dasharray="' + length + ' 100" stroke-dashoffset="' + (-offset) + '"/>';
+      offset += share;
+    }
+    const item = document.createElement("button");
+    item.innerHTML = "<i></i>" + label + "<b>" + fmt(count) + "</b>";
+    item.firstChild.style.backgroundColor = color;
+    item.title = "View " + label + " in the log";
+    item.onclick = () => {
+      switchTab(false); $("type").value = key; alertsOnly = false; $("query").value = ""; filter();
+      $("matches").scrollIntoView({block:"center", behavior:"smooth"});
+    };
+    $("legend").append(item);
+  }
+  $("ring").innerHTML = svg;
+}
+function refresh() {
+  const range = Number($("range").value), start = now - range * 60000;
+  const size = range === 1440 ? 48 : 30, step = (now - start) / size;
+  visible = rows.filter(r => r.ts > start && r.ts <= now);
+  const bins = Array.from({length:size}, () => []);
+  visible.forEach(r => bins[Math.ceil((r.ts - start) / step) - 1].push(r));
+  const counters = [
+    list => list.length, list => new Set(list.map(r => r.source)).size,
+    list => list.filter(greeting).length, list => list.filter(r => r.alert && !r.reviewed).length
+  ];
+  const lines = document.querySelectorAll(".spark");
+  ["total", "unique", "hellos", "alerts"].forEach((id, i) => {
+    $(id).textContent = fmt(counters[i](visible));
+    spark(lines[i], bins.map(counters[i]), i);
+  });
+  points = {values: bins.map(counters[0]), alarms: bins.map(counters[3]), start, step};
+  $("bucket").textContent = (step < 60000 ? "30 sec" : step / 60000 + " min") + " intervals";
+  drawPlot(); donut(); renderLog(); renderCases();
+}
+function filter() { page = 0; renderLog(); }
+function renderLog() {
+  const q = $("query").value.trim().toLowerCase(), type = $("type").value;
+  const exactIP = /^\d+\.\d+\.\d+\.\d+$/.test(q);
+  filtered = visible.filter(r => {
+    if (alertsOnly && !r.alert) return false;
+    if (type !== "all" && type !== group(r)) return false;
+    if (exactIP) return r.source === q;
+    return r.source.includes(q) || r.client.toLowerCase().includes(q);
+  });
+  const pages = Math.max(1, Math.ceil(filtered.length / perPage));
+  page = Math.min(page, pages - 1);
+  const start = page * perPage, list = filtered.slice(start, start + perPage);
+  $("only").setAttribute("aria-pressed", String(alertsOnly));
+  $("matches").textContent = fmt(filtered.length);
+  if (!inbox) $("export").disabled = !filtered.length;
+  $("export").title = "Export all matching rows across all pages";
+  const active = document.activeElement?.dataset.event;
+  $("rows").replaceChildren();
+  for (const r of list) {
+    const tr = $("rows").insertRow();
+    for (const text of [clock(r.ts), r.source, r.client]) tr.insertCell().textContent = text;
+    const cell = tr.insertCell(), dot = document.createElement("i");
+    dot.style.backgroundColor = groups[group(r)][1]; cell.append(dot, info(r)[1]);
+    tr.insertCell().textContent = r.recent;
+    tr.insertCell().innerHTML = r.alert ? '<span class="alert">' + icon("alert") + ruleShort(r) + '</span>' : '<span class="normal">Logged</span>';
+    const button = document.createElement("button");
+    button.className = "plain"; button.dataset.event = String(r.id);
+    button.setAttribute("aria-label", "Details for connection " + r.id);
+    button.innerHTML = icon("right");
+    tr.insertCell().append(button);
+    tr.onclick = () => details(r);
+    if (button.dataset.event === active) button.focus({preventScroll:true});
+  }
+  $("empty").hidden = Boolean(list.length);
+  if (!list.length) $("empty").innerHTML = visible.length ?
+    "<strong>No matching connections</strong>Clear the search or change your filters." :
+    "<strong>Waiting for activity</strong>Choose Run check above or switch to Demo to see simulated activity.";
+  $("pageInfo").textContent = list.length ? fmt(start + 1) + "–" + fmt(start + list.length) + " of " + fmt(filtered.length) : "0 events";
+  $("pageNo").textContent = page + 1 + " / " + pages;
+  $("prev").disabled = !page; $("next").disabled = page + 1 === pages;
+}
+function exportLog() {
+  const selected = inbox ? cases : filtered;
+  const data = [["dataset","event_id","time_utc","source_ip","client","stage","kex_entries","duration_ms","hits_60s","alerts","status"]];
+  for (const r of selected) data.push([live ? "local" : "synthetic",r.id,new Date(r.ts).toISOString(),r.source,r.client,r.stage,r.offers,r.duration,r.recent,ruleNames(r).join(" / "),r.alert ? (r.reviewed ? "reviewed" : "open") : ""]);
+  const quote = v => {
+    const s = String(v ?? "");
+    return '"' + (/^[=+\-@\t\r\n]/.test(s) ? "'" : "") + s.replaceAll('"', '""') + '"';
+  };
+  const csv = data.map(row => row.map(quote).join(",")).join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  link.download = (inbox ? "perch-alerts-" : "perch-events-") + (live ? "local-" : "demo-") + new Date(now).toISOString().slice(0,10) + ".csv";
+  link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+}
+
+
+// One event may match multiple rules. The queue groups these into one review.
+const rules = [
+  {bit: 1, title: "Connection burst", short: "Burst", icon: "network",
+   why: "At least 5 connections ended within 60 seconds.",
+   check: "Check for an expected retry loop or a local sensor test."},
+  {bit: 2, title: "Repeated malformed input", short: "Malformed", icon: "alert",
+   why: "At least 3 greetings or initial packets had an unexpected format within 60 seconds.",
+   check: "Compare client labels. A misconfigured or incompatible client can cause this."},
+  {bit: 4, title: "Mixed protocols", short: "Mixed", icon: "source",
+   why: "SSH, HTTP and TLS appeared from one address within 60 seconds.",
+   check: "Check whether a monitoring tool tried several protocols on the same port."}
+];
+const triggered = r => rules.filter(rule => r.alert & rule.bit);
+const ruleNames = r => triggered(r).map(rule => rule.title);
+const ruleShort = r => triggered(r).map(rule => rule.short).join(" + ");
+let inbox = true, cases = [], casePage = 0, revision = -1, lastResult = null;
+const caseLimit = 6;
+
+function node(tag, cls, text) {
+  const item = document.createElement(tag);
+  if (cls) item.className = cls;
+  if (text !== undefined) item.textContent = text;
+  return item;
+}
+function actionButton(label, fn, cls="") {
+  const btn = node("button", cls, label);
+  btn.onclick = fn;
+  return btn;
+}
+function switchTab(showAlerts) {
+  inbox = showAlerts;
+  $("alertsTab").setAttribute("aria-pressed", String(inbox));
+  $("eventsTab").setAttribute("aria-pressed", String(!inbox));
+  $("inbox").hidden = !inbox;
+  $("eventLog").hidden = inbox;
+  $("export").disabled = !(inbox ? cases : filtered).length;
+}
+function clearCases() {
+  $("sourceQ").value = "";
+  $("rule").value = "0";
+  $("reviewFilter").value = "all";
+  casePage = 0;
+}
+function renderCases() {
+  const source = $("sourceQ").value.trim(), bit = Number($("rule").value);
+  const status = $("reviewFilter").value;
+  const alerts = visible.filter(r => r.alert);
+  const active = document.activeElement?.dataset.caseId;
+  cases = alerts.filter(r =>
+    (!bit || (bit & r.alert)) && r.source.includes(source) &&
+    (status === "all" || Boolean(r.reviewed) === (status === "done")));
+  $("caseCount").textContent = fmt(alerts.length);
+  $("eventCount").textContent = fmt(visible.length);
+  $("resetCases").hidden = !source && !bit && status === "all";
+  $("report").disabled = !visible.length;
+  const root = $("caseRows");
+  root.replaceChildren();
+  const pages = Math.max(1, Math.ceil(cases.length / caseLimit));
+  casePage = Math.min(casePage, pages - 1);
+  const start = casePage * caseLimit, items = cases.slice(start, start + caseLimit);
+  for (const r of items) {
+    const button = actionButton("", () => investigate(r), "case");
+    button.dataset.caseId = String(r.id);
+    const symbol = node("span", "signal signal" + triggered(r)[0].bit);
+    symbol.innerHTML = icon(triggered(r)[0].icon);
+    const name = node("span", "caseTitle");
+    name.append(node("strong", "", ruleNames(r).join(" + ")),
+                node("small", "", r.recent + " contacts in 60s" + (r.note ? " · Note saved" : "")));
+    const statusTag = node("span", r.reviewed ? "closed" : "open", r.reviewed ? "Reviewed" : "Open");
+    const arrow = node("span", "arrow");
+    arrow.innerHTML = icon("right");
+    const time = node("span", "caseTime", clock(r.ts) + " UTC");
+    time.title = stamp(r.ts);
+    button.append(symbol, name, node("span", "src", r.source), time, statusTag, arrow);
+    root.append(button);
+    if (button.dataset.caseId === active) button.focus({preventScroll:true});
+  }
+  if (!items.length) {
+    const empty = node("div", "caseEmpty");
+    empty.append(node("strong", "", alerts.length ? "No matching alerts" : "No alerts in this time range"));
+    if (alerts.length) {
+      empty.append(actionButton("Clear filters", () => {clearCases();renderCases();}, "plain"));
+    } else {
+      empty.append(node("span", "", live ? "Run a check above to try the burst rule on this computer." :
+        "Run the demo above to see all three rules."));
+    }
+    root.append(empty);
+  }
+  $("caseInfo").textContent = cases.length ? fmt(start+1) + "–" + fmt(start+items.length) + " of " + fmt(cases.length) : "0 alerts";
+  $("casePage").textContent = (casePage+1) + " / " + pages;
+  $("casePrev").disabled = casePage === 0;
+  $("caseNext").disabled = casePage+1 === pages;
+  if (inbox) $("export").disabled = !cases.length;
+}
+
+function evidenceFor(r) {
+  return rows.filter(e => e.source === r.source && e.ts > r.ts - 60000 &&
+    e.ts <= r.ts && e.id <= r.id);
+}
+function investigate(r) {
+  const body = $("modalBody");
+  body.replaceChildren();
+  const events = evidenceFor(r);
+  const sub = node("div", "caseSub", r.source + "  ·  " + stamp(r.ts));
+  const status = node("span", r.reviewed ? "closed" : "open", r.reviewed ? "Reviewed" : "Open");
+  sub.append(status);
+  body.append(sub);
+  for (const rule of triggered(r)) {
+    body.append(node("p", "reason", rule.why + " " + rule.check));
+  }
+  body.append(node("h3", "", "Evidence · " + r.recent + " contacts in 60 seconds"));
+  const line = node("div", "evidence");
+  for (const e of events.slice(0, 25)) {
+    const event = node("div", e.id === r.id ? "hit" : "");
+    event.append(node("time", "", clock(e.ts)), node("span", "", info(e)[1]), node("span", "", e.client));
+    line.append(event);
+  }
+  body.append(line);
+  if (r.offers !== null) body.append(node("small", "privacy",
+      "Trigger event · " + r.offers + " KEX list entries · " + r.duration + " ms"));
+  if (events.length > 25 || events.length < r.recent) {
+    body.append(node("small", "", "Showing the latest " + Math.min(25,events.length) + " retained contacts for this alert."));
+  }
+  const input = node("textarea");
+  input.id = "note"; input.maxLength = 240; input.rows = 2;
+  input.placeholder = "What did you find? Avoid sensitive information.";
+  input.value = r.note;
+  const label = node("label", "noteLabel", "Review note (optional)");
+  label.htmlFor = input.id;
+  const hint = node("small", "privacy", live ?
+    "Saved on this computer. Notes stay out of reports and CSV." :
+    "Demo reviews last until reload. Replaying resets the six example events.");
+  const feedback = node("div", "saveError");
+  feedback.setAttribute("role","alert");
+  const controls = node("div", "reviewActions");
+  const inspect = actionButton("View source", () => {
+    $("detail").close(); $("query").value = r.source; $("type").value = "all";
+    alertsOnly = false; filter(); switchTab(false);
+    $("records").scrollIntoView({block:"start"});
+  }, "plain");
+  const saveNote = actionButton("Save note", () => save(Boolean(r.reviewed)));
+  const mark = actionButton(r.reviewed ? "Reopen" : "Mark reviewed", () => save(!r.reviewed), "primary");
+  mark.id = "markReviewed";
+  controls.append(inspect, saveNote, mark);
+  body.append(label, input, hint, feedback, controls);
+  showDialog(ruleNames(r).join(" + "));
+  $("detail").scrollTop = 0;
+  async function save(reviewed) {
+    const note = input.value.trim();
+    saveNote.disabled = mark.disabled = input.disabled = true;
+    feedback.textContent = "";
+    try {
+      if (live) {
+        const res = await fetch("/api/review", {
+          method:"POST", headers:{"Content-Type":"application/json","X-Perch-Review":"save"},
+          body:JSON.stringify({id:r.id, revision:r.revision, reviewed, note}),
+          signal:AbortSignal.timeout(5000)
+        });
+        if (res.status === 409) {
+          feedback.textContent = "This alert changed or expired. Copy your note, close this window and reopen the alert.";
+          await poll(true);
+          return;
+        }
+        if (!res.ok) throw new Error();
+        await poll(true);
+      } else {
+        r.note = note; r.reviewed = Number(reviewed); r.revision++;
+        refresh();
+      }
+      if ($("modalBody").contains(input)) $("detail").close();
+      toast(reviewed ? "Review saved" : "Saved · Alert open");
+    } catch {
+      feedback.textContent = "Could not confirm the save. Check the local service and reopen the alert.";
+    } finally {
+      saveNote.disabled = mark.disabled = input.disabled = false;
+    }
+  }
+}
+function help() {
+  const body = $("modalBody");
+  body.replaceChildren();
+  body.append(node("h3","","1. Generate activity"), node("p","", live ?
+    "Run check sends five labeled test greetings to this computer only. Each one appears as Perch test. A second check within a minute may reuse the existing burst alert." :
+    "Run demo replays six simulated connections from 192.0.2.117. No network traffic is sent."));
+  if (live) body.append(actionButton("Send just one test", () => {
+    $("detail").close(); runExercise(1);
+  }));
+  body.append(node("h3","","2. Review the evidence"),
+    node("p","","Choose an alert to see the previous 60 seconds for that source. Save a note or mark it reviewed. A match does not prove an attack."));
+  for (const rule of rules) {
+    const text = node("p");
+    text.append(node("strong","",rule.title + ". "), rule.why);
+    body.append(text);
+  }
+  body.append(node("p","","Each rule waits 60 seconds between alerts for the same IP. A single row can carry several rules. Orange points on the chart mark intervals with open alerts."),
+    node("h3","","3. Save your work"),
+    node("p","","Save report downloads an HTML summary for the selected time range. Open it and press Ctrl+P to print. CSV exports the current tab and its filters. Neither export includes review notes."),
+    node("h3","","What the sensor sees"),
+    node("p","","The live sensor listens on IPv4 loopback and closes before login. Client names are self-reported. SSH greetings include those followed by malformed packets, while the ring groups these as malformed."));
+  showDialog("How Perch works");
+}
+
+// Construct a static, printable summary. No scripts, notes or raw packets are copied.
+function saveReport() {
+  const snapshot = visible.slice();
+  const alertRows = snapshot.filter(r => r.alert);
+  const reviewed = alertRows.filter(r => r.reviewed).length;
+  const sourceCounts = new Map();
+  for (const r of snapshot) sourceCounts.set(r.source, 1+(sourceCounts.get(r.source)||0));
+  const top = [...sourceCounts].sort((a,b) => b[1]-a[1])[0];
+  const root = node("main");
+  const mast = node("header");
+  mast.append(node("b","","PERCH   /   SSH HONEYPOT"),node("span","",live ? "LOCAL LAB" : "SIMULATED DATA"));
+  root.append(mast,node("h1","","Connection analysis"),
+    node("p","meta",stamp(points.start) + "  —  " + stamp(now)));
+  const summary = node("section");
+  for (const [label, value] of [["Connections",snapshot.length],["Source IPs",sourceCounts.size],
+      ["Open alerts",alertRows.length-reviewed],["Reviewed",reviewed]]) {
+    const card = node("div");
+    card.append(node("strong","",fmt(value)),node("span","",label));
+    summary.append(card);
+  }
+  root.append(summary);
+  if (top) {
+    const text = top[0] + " was the most active source with " + fmt(top[1]) +
+      " contacts (" + Math.round(100 * top[1] / snapshot.length) + "%). ";
+    root.append(node("p","", text + fmt(snapshot.filter(greeting).length) + " contacts included an SSH greeting."));
+  }
+  const tests = snapshot.filter(r => r.client === "Perch test").length;
+  if (live && tests) root.append(node("p","",fmt(tests) + " contacts carried the local test label."));
+  root.append(node("h2","","Detection rules"));
+  for (const rule of rules) {
+    const count = alertRows.filter(r => r.alert & rule.bit).length;
+    const entry = node("article");
+    entry.append(node("b","",rule.title),node("span","",rule.why),node("b","",fmt(count)));
+    root.append(entry);
+  }
+  root.append(node("p","meta","Counts are per rule. The same event can match multiple rules. Each rule has a 60-second cooldown per address."));
+  root.append(node("h2","","Latest alerts"));
+  if (!alertRows.length) root.append(node("p","","No alerts were recorded in this window."));
+  else {
+    const table = node("table"), header = table.createTHead().insertRow();
+    for (const col of ["UTC","Source","Rule","Hits / 60s","Status"]) header.append(node("th","",col));
+    const body = table.createTBody();
+    for (const r of alertRows.slice(0,10)) {
+      const tr = body.insertRow();
+      for (const text of [new Date(r.ts).toISOString().slice(5,19).replace("T"," "),r.source,
+          ruleNames(r).join(" + "),r.recent,r.reviewed ? "Reviewed" : "Open"]) tr.insertCell().textContent = text;
+    }
+    root.append(table);
+    if (alertRows.length > 10) root.append(node("p","meta","Showing 10 of " + fmt(alertRows.length) + " alerts. Export the Alerts tab as CSV for all matching rows."));
+  }
+  root.append(node("footer","", (live ? "Local loopback observations. " : "All traffic in this exercise is simulated. ") +
+    "Rule matches are signals for review. The sensor stops before authentication. This summary covers the selected time range, excluding private notes and ignoring table filters."));
+  const style = `body{color:#16283c;font:15px/1.5 "Segoe UI",system-ui,sans-serif;margin:0;background:#e7edf2}
+    main{max-width:900px;background:white;margin:24px auto;padding:36px 5%;box-sizing:border-box}
+    header,article,section{display:flex;align-items:center;justify-content:space-between;gap:14px}
+    header{font-size:12px;letter-spacing:1.3px;color:#10685e;border-bottom:2px solid #148a78;padding-bottom:14px}
+    h1{font-size:30px;letter-spacing:-1px;margin:18px 0 0}h2{font-size:18px;margin:22px 0 8px;break-after:avoid}
+    .meta,footer{color:#4d6275;font-size:13px;margin:5px 0 15px}section{margin:20px 0;flex-wrap:wrap}
+    section div{flex:1;border-left:3px solid #138371;padding:0 10px}strong{font-size:25px;display:block}
+    section span{white-space:nowrap;font-size:13px}article{font-size:13px;border-bottom:1px solid #e0e7ef;padding:8px 0}
+    article b:first-child{width:28%}article span{flex:1}article b:last-child{color:#137363;font-size:18px}
+    table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:7px 5px;border-bottom:1px solid #d9e2e9}
+    th{color:#466373}tr,article{break-inside:avoid}footer{border-top:2px solid #128375;margin:24px 0 0;padding-top:12px}
+    @media(max-width:590px){main{padding:14px;margin:0}table{font-size:10px;overflow-wrap:anywhere}section div{flex-basis:33%}header{font-size:10px}}
+    @media print{body{background:white;font-size:11px}main{padding:0;margin:0 auto}h1{font-size:24px}h2{margin-top:14px}td,th{padding:4px}article,footer,.meta,table{font-size:11px}section{margin:14px 0}article{padding:4px 0}}`;
+  const html = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Perch · Connection analysis</title><style>' +
+    style + '</style><body>' + root.outerHTML + '</body></html>';
+  const link = node("a");
+  link.href = URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+  link.download = "Perch-" + (live ? "Local" : "Demo") + "-Report-" + new Date(now).toISOString().slice(0,10) + ".html";
+  link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  toast("Report ready · Open the downloaded HTML to view or print");
+}
+
+let polling = null;
+async function poll(force=false) {
+  if (polling) {
+    await polling;
+    if (!force) return;
+  }
+  polling = readState();
+  try { await polling; } finally { polling = null; }
+}
+async function readState() {
+  try {
+    const res = await fetch("/api/events", {
+      headers:{"X-Perch-Last":String(last),"X-Perch-Revision":String(revision)},
+      signal:AbortSignal.timeout(5000)
+    });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    if (data.rows) {
+      if (!running && last >= 0 && data.rows.some(r => r.id > last && r.alert)) toast("New alert · Open Alerts to review");
+      rows = data.rows;
+    }
+    last = data.last; revision = data.revision; now = data.now; online = true;
+    $("state").textContent = "Listening on 127.0.0.1:" + BOOT.port + " · " + clock(now) + " UTC";
+    $("stateDot").className = "";
+    const warnings = [];
+    if (data.dropped || data.errors) warnings.push(data.dropped + " over capacity · " + data.errors + " storage errors");
+    if (rows.length >= 10000) warnings.push("Only the latest 10,000 events are retained.");
+    $("warning").hidden = !warnings.length;
+    $("warning").textContent = warnings.join(" · ");
+    refresh();
+  } catch {
+    online = false;
+    $("state").textContent = "Sensor unavailable · Last snapshot paused";
+    $("stateDot").className = "warn";
+    last = revision = -1;
+  } finally {
+    $("run").disabled = running || (!online && lastResult === null);
+    $("again").disabled = running || !online;
+  }
+}
+function guide(title, description, label, symbol="play") {
+  $("guideTitle").textContent = title;
+  $("guideText").textContent = description;
+  $("runText").textContent = label;
+  $("run").querySelector("use").setAttribute("href","#i-" + symbol);
+}
+function guideStart() {
+  lastResult = null;
+  $("again").hidden = true;
+  $("steps").replaceChildren();
+  if (live) guide("Test your sensor", "Send five test greetings to this computer to check the burst rule.", "Run check");
+  else guide("Try a guided investigation", "Replay six simulated connections and see why three alerts fire.", "Run demo");
+}
+const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+async function runExercise(amount=live ? 5 : 6) {
+  if (running) return;
+  running = true; $("run").disabled = true;
+  $("again").hidden = true;
+  lastResult = null;
+  clearCases(); switchTab(true);
+  const steps = $("steps");
+  steps.replaceChildren();
+  for (let i=0; i<amount; i++) steps.append(node("span", ""));
+  try {
+    if (!live) {
+      rows = rows.filter(r => r.id <= BOOT.rows[0].id);
+      now = BOOT.now;
+    }
+    const previousId = last;
+    for (let i = 0; i < amount; i++) {
+      guide(live ? "Checking the local listener" : "Replaying sample activity",
+        live ? "Sending labeled test greetings to 127.0.0.1" : info(BOOT.burst[i])[1] + " from 192.0.2.117",
+        (i+1) + " of " + amount, "network");
+      if (live) {
+        const res = await fetch("/api/test", {method:"POST", headers:{"X-Perch-Test":"one"}, signal:AbortSignal.timeout(5000)});
+        if (!res.ok) throw new Error();
+        await poll(true);
+        if (!online) throw new Error();
+      } else {
+        const r = {...BOOT.burst[i]};
+        rows.unshift(r); now = r.ts;
+        $("state").textContent = "Simulated activity · " + stamp(now);
+        refresh();
+      }
+      steps.children[i].className = "done";
+      await wait(live ? 735 : 585);
+    }
+    if (live && rows.filter(r => r.id > previousId && r.client === "Perch test").length < amount) throw new Error();
+    if (amount === 1) {
+      guideStart(); toast("One local test recorded"); switchTab(false);
+      alertsOnly = false; $("type").value = "all"; $("query").value = ""; filter();
+      return;
+    }
+    const result = live ? rows.find(r => r.source === "127.0.0.1" && (r.alert & 1) && r.ts > now - 66000) :
+      rows.find(r => r.source === "192.0.2.117" && r.alert);
+    if (!result) throw new Error();
+    lastResult = result.id;
+    clearCases(); renderCases(); switchTab(true);
+    $("again").hidden = false;
+    guide(live ? "Check complete · 5 test connections" : "Demo complete · 3 alerts",
+      live ? (result.id > previousId ? "The connection burst rule fired. Inspect the local test events." :
+        "The rule was in cooldown. Review the preceding burst alert.") :
+        "Mixed protocols, a burst and malformed input came from one sample address.",
+      "Review alert", "right");
+  } catch {
+    guideStart();
+    guide("Check interrupted", "Ensure the local service is running. Wait a few seconds and try again.", "Try again");
+  } finally {
+    running = false;
+    $("run").disabled = live && !online;
+    $("again").disabled = live && !online;
+  }
+}
+
+$("range").onchange = () => { page = casePage = 0; refresh(); };
+$("query").oninput = filter;
+$("type").onchange = filter;
+$("only").onclick = () => { alertsOnly = !alertsOnly; filter(); };
+$("prev").onclick = () => { page--; renderLog(); };
+$("next").onclick = () => { page++; renderLog(); };
+$("casePrev").onclick = () => { casePage--; renderCases(); };
+$("caseNext").onclick = () => { casePage++; renderCases(); };
+$("alertsTab").onclick = () => switchTab(true);
+$("eventsTab").onclick = () => switchTab(false);
+$("resetCases").onclick = () => {clearCases(); renderCases();};
+$("sourceQ").oninput = $("rule").onchange = $("reviewFilter").onchange = () => {casePage = 0;renderCases();};
+$("again").onclick = () => runExercise();
+$("run").onclick = () => {
+  const current = rows.find(r => r.id === lastResult);
+  if (current) investigate(current);
+  else runExercise();
+};
+$("export").onclick = exportLog;
+$("report").onclick = saveReport;
+$("help").onclick = help;
+$("close").onclick = () => $("detail").close();
+$("detail").onclick = event => {
+  if (event.target === $("detail")) {
+    const box = $("detail").getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) $("detail").close();
+  }
+};
+new ResizeObserver(drawPlot).observe($("plot"));
+document.querySelector("nav").hidden = offline;
+$("offline").hidden = !offline;
+$(live ? "liveLink" : "demoLink").className = "active";
+$("foot").textContent = live ? "Local only · Last 10,000 contacts" : "Synthetic data · No live events shown";
+guideStart(); switchTab(true);
+if (live) {
+  $("run").disabled = $("report").disabled = true;
+  poll(); setInterval(() => poll(), 3000);
+} else {
+  document.title = "Perch · SSH honeypot demo";
+  $("stateDot").className = "demo";
+  $("state").textContent = "Simulated activity · " + stamp(now);
+  refresh();
+}
+</script>
+</body>
+</html>
